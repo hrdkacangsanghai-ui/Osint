@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ScamOSINT Analyzer</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    body { background: #0b0f19; color: #e2e8f0; min-height: 100vh; padding: 20px; display: flex; justify-content: center; }
+    .container { width: 100%; max-width: 780px; }
+    h1 { font-size: 1.6rem; color: #38bdf8; margin-bottom: 6px; }
+    .subtitle { color: #94a3b8; font-size: 0.9rem; margin-bottom: 24px; }
+    .card { background: #111827; border: 1px solid #1f2937; border-radius: 12px; padding: 20px; margin-bottom: 20px; }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 14px; }
+    @media (max-width: 600px) { .grid { grid-template-columns: 1fr; } }
+    label { display: block; font-size: 0.85rem; color: #94a3b8; margin-bottom: 6px; }
+    input, select, textarea { width: 100%; padding: 10px 12px; border-radius: 8px; border: 1px solid #374151; background: #030712; color: #f8fafc; font-size: 0.95rem; outline: none; }
+    input:focus, select:focus, textarea:focus { border-color: #38bdf8; }
+    button { width: 100%; padding: 12px; background: #0284c7; color: #fff; border: none; border-radius: 8px; font-weight: 600; font-size: 1rem; cursor: pointer; margin-top: 8px; transition: 0.2s; }
+    button:hover { background: #0369a1; }
+    .hidden { display: none; }
+    .score-box { display: flex; align-items: center; justify-content: space-between; background: #1e293b; padding: 16px; border-radius: 10px; margin-bottom: 16px; }
+    .badge { padding: 6px 12px; border-radius: 20px; font-weight: 700; font-size: 0.9rem; }
+    .high { background: rgba(239, 68, 68, 0.2); color: #f87171; border: 1px solid #ef4444; }
+    .med { background: rgba(245, 158, 11, 0.2); color: #fbbf24; border: 1px solid #f59e0b; }
+    .low { background: rgba(34, 197, 94, 0.2); color: #4ade80; border: 1px solid #22c55e; }
+    .info-list { list-style: none; margin-bottom: 16px; }
+    .info-list li { padding: 10px 0; border-bottom: 1px solid #1f2937; font-size: 0.92rem; display: flex; justify-content: space-between; gap: 12px; }
+    .dork-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 10px; }
+    .dork-link { display: block; text-align: center; padding: 10px; background: #1e293b; color: #38bdf8; text-decoration: none; border-radius: 8px; font-size: 0.85rem; border: 1px solid #334155; }
+    .dork-link:hover { background: #334155; }
+    h2 { font-size: 1.05rem; margin: 16px 0 10px; color: #f1f5f9; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>ScamOSINT Analyzer</h1>
+    <p class="subtitle">Analisis awal, normalisasi data, dan generator dorking penipuan online</p>
+
+    <div class="card">
+      <div class="grid">
+        <div>
+          <label>Nomor HP / WhatsApp</label>
+          <input type="text" id="phone" placeholder="08123456789 / +62812...">
+        </div>
+        <div>
+          <label>Nomor Rekening / E-Wallet</label>
+          <input type="text" id="account" placeholder="Contoh: 1234567890">
+        </div>
+        <div>
+          <label>Bank / Platform</label>
+          <select id="bank">
+            <option value="">-- Pilih Bank / E-Wallet --</option>
+            <option value="BCA">BCA</option>
+            <option value="BRI">BRI</option>
+            <option value="BNI">BNI</option>
+            <option value="Mandiri">Mandiri</option>
+            <option value="BSI">BSI</option>
+            <option value="DANA">DANA</option>
+            <option value="OVO">OVO</option>
+            <option value="GoPay">GoPay</option>
+            <option value="SeaBank">SeaBank</option>
+            <option value="Jago">Bank Jago</option>
+          </select>
+        </div>
+        <div>
+          <label>Username Sosmed (FB / TikTok)</label>
+          <input type="text" id="social" placeholder="@username atau nama akun">
+        </div>
+      </div>
+      <div style="margin-bottom: 14px;">
+        <label>Kronologi Singkat</label>
+        <textarea id="story" rows="3" placeholder="Ceritakan singkat kronologi kejadian..."></textarea>
+      </div>
+      <button onclick="analyze()">Analisis &amp; Jalankan OSINT</button>
+    </div>
+
+    <div id="result" class="card hidden">
+      <div class="score-box">
+        <div>
+          <div style="font-size: 0.85rem; color: #94a3b8;">Indikasi Kelengkapan Jejak &amp; Risiko</div>
+          <div id="scoreText" style="font-size: 1.5rem; font-weight: 700;">0%</div>
+        </div>
+        <div id="riskBadge" class="badge low">Rendah</div>
+      </div>
+
+      <h2>Hasil Analisis Data</h2>
+      <ul class="info-list" id="analysisList"></ul>
+
+      <h2>Tautan OSINT / Google Dorking Otomatis</h2>
+      <div class="dork-grid" id="dorkLinks"></div>
+    </div>
+  </div>
+
+  <script>
+    const prefixes = {
+      '0811': 'Telkomsel (Halo)', '0812': 'Telkomsel (Simpati)', '0813': 'Telkomsel',
+      '0821': 'Telkomsel', '0822': 'Telkomsel', '0852': 'Telkomsel (AS)', '0853': 'Telkomsel',
+      '0814': 'Indosat', '0815': 'Indosat', '0816': 'Indosat', '0855': 'Indosat',
+      '0856': 'Indosat (IM3)', '0857': 'Indosat (IM3)', '0858': 'Indosat',
+      '0817': 'XL Axiata', '0818': 'XL Axiata', '0819': 'XL Axiata', '0859': 'XL Axiata',
+      '0877': 'XL Axiata', '0878': 'XL Axiata', '0831': 'Axis', '0832': 'Axis',
+      '0833': 'Axis', '0838': 'Axis', '0895': 'Tri (3)', '0896': 'Tri (3)',
+      '0897': 'Tri (3)', '0898': 'Tri (3)', '0899': 'Tri (3)',
+      '0881': 'Smartfren', '0882': 'Smartfren', '0883': 'Smartfren', '0884': 'Smartfren',
+      '0885': 'Smartfren', '0886': 'Smartfren', '0887': 'Smartfren', '0888': 'Smartfren', '0889': 'Smartfren'
+    };
+
+    const scamKeywords = ['transfer', 'dp', 'uang', 'tf', 'blokir', 'tipu', 'penipu', 'saldo', 'pinjol', 'investasi', 'titip', 'cod', 'resi'];
+
+    function normalizePhone(raw) {
+      let clean = raw.replace(/[^0-9]/g, '');
+      if (clean.startsWith('62')) clean = '0' + clean.slice(2);
+      return clean;
+    }
+
+    function addInfo(label, value) {
+      const li = document.createElement('li');
+      const k = document.createElement('span');
+      k.style.color = '#94a3b8';
+      k.textContent = label;
+      const v = document.createElement('span');
+      v.style.fontWeight = '600';
+      v.style.textAlign = 'right';
+      v.textContent = value;
+      li.appendChild(k);
+      li.appendChild(v);
+      document.getElementById('analysisList').appendChild(li);
+    }
+
+    function addDork(label, query) {
+      const a = document.createElement('a');
+      a.className = 'dork-link';
+      a.href = 'https://www.google.com/search?q=' + encodeURIComponent(query);
+      a.target = '_blank';
+      a.rel = 'noopener noreferrer';
+      a.textContent = label;
+      document.getElementById('dorkLinks').appendChild(a);
+    }
+
+    function analyze() {
+      const phone = normalizePhone(document.getElementById('phone').value.trim());
+      const account = document.getElementById('account').value.replace(/[^0-9]/g, '');
+      const bank = document.getElementById('bank').value;
+      const social = document.getElementById('social').value.trim().replace(/^@/, '');
+      const story = document.getElementById('story').value.toLowerCase();
+
+      const list = document.getElementById('analysisList');
+      const dorks = document.getElementById('dorkLinks');
+      list.innerHTML = '';
+      dorks.innerHTML = '';
+
+      let score = 0;
+
+      if (phone.length >= 10) {
+        score += 30;
+        const p4 = phone.slice(0, 4);
+        const op = prefixes[p4] || 'Operator Tidak Dikenal';
+        addInfo('No. HP (Normalized)', phone);
+        addInfo('Operator Seluler', op);
+        addDork('Cek No. HP + Penipu', `"${phone}" ("penipu" OR "scam" OR "modus")`);
+        addDork('Cek No. HP di Sosmed', `"${phone}" (site:facebook.com OR site:tiktok.com OR site:instagram.com)`);
+      }
+
+      if (account.length >= 8) {
+        score += 30;
+        addInfo('No. Rekening / E-Wallet', `${account}${bank ? ' (' + bank + ')' : ''}`);
+        addInfo('Estimasi Cabang Bank', 'Tertutup (Rahasia Bank - Cek via Database Publik)');
+        addDork('Cek Rekening + Penipu', `"${account}" ${bank ? '"' + bank + '"' : ''} ("penipu" OR "cekrekening")`);
+        addDork('Cek Rekening di Web', `"${account}"`);
+      }
+
+      if (social) {
+        score += 20;
+        addInfo('Username / Akun Target', '@' + social);
+        addDork('OSINT TikTok', `site:tiktok.com "@${social}" OR "${social}"`);
+        addDork('OSINT Facebook', `site:facebook.com "${social}"`);
+        addDork('Jejak Digital Umum', `"${social}" ("penipu" OR "nipu" OR "transfer")`);
+      }
+
+      const matchedWords = scamKeywords.filter(w => story.includes(w));
+      if (matchedWords.length > 0) {
+        score += Math.min(20, matchedWords.length * 5);
+        addInfo('Kata Kunci Modus Terdeteksi', matchedWords.join(', '));
+      }
+
+      if (score === 0) {
+        addInfo('Status', 'Masukkan minimal 1 data untuk dianalisis.');
+      }
+
+      const scoreText = document.getElementById('scoreText');
+      const badge = document.getElementById('riskBadge');
+      scoreText.textContent = score + '%';
+      badge.className = 'badge';
+
+      if (score >= 70) {
+        badge.textContent = 'Risiko / Bukti Tinggi';
+        badge.classList.add('high');
+      } else if (score >= 40) {
+        badge.textContent = 'Risiko Sedang';
+        badge.classList.add('med');
+      } else {
+        badge.textContent = 'Data Kurang / Rendah';
+        badge.classList.add('low');
+      }
+
+      document.getElementById('result').classList.remove('hidden');
+    }
+  </script>
+</body>
+</html>
+
