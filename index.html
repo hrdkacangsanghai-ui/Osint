@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ScamOSINT Analyzer v0.3</title>
+  <title>ScamOSINT Analyzer v0.5</title>
   <style>
     :root {
       --bg: #0b1220;
@@ -26,13 +26,9 @@
       color: var(--text);
       line-height: 1.5;
     }
-    .wrap {
-      max-width: 780px;
-      margin: 0 auto;
-      padding: 20px 14px 56px;
-    }
+    .wrap { max-width: 820px; margin: 0 auto; padding: 20px 14px 64px; }
     h1 { margin: 0 0 6px; font-size: 1.55rem; color: #60a5fa; }
-    .sub { margin: 0 0 18px; color: var(--muted); font-size: 0.92rem; }
+    .sub { margin: 0 0 16px; color: var(--muted); font-size: 0.92rem; }
     .card {
       background: var(--card);
       border: 1px solid var(--border);
@@ -40,18 +36,8 @@
       padding: 16px;
       margin-bottom: 14px;
     }
-    .row-top {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-bottom: 12px;
-    }
-    label {
-      display: block;
-      font-size: 0.86rem;
-      color: var(--muted);
-      margin: 12px 0 5px;
-    }
+    .row-top { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+    label { display: block; font-size: 0.85rem; color: var(--muted); margin: 12px 0 5px; }
     label:first-child { margin-top: 0; }
     input, select, textarea {
       width: 100%;
@@ -62,27 +48,20 @@
       padding: 11px 12px;
       font-size: 0.95rem;
     }
-    textarea { min-height: 88px; resize: vertical; }
+    textarea { min-height: 84px; resize: vertical; }
     button {
       background: var(--accent);
       color: #fff;
       border: 0;
       border-radius: 10px;
       padding: 10px 13px;
-      font-size: 0.9rem;
+      font-size: 0.88rem;
       font-weight: 600;
       cursor: pointer;
     }
     button:hover { background: var(--accent-hover); }
-    button.secondary {
-      background: var(--card-2);
-      color: var(--text);
-      border: 1px solid var(--border);
-    }
-    button.danger {
-      background: #7f1d1d;
-      color: #fecaca;
-    }
+    button.secondary { background: var(--card-2); color: var(--text); border: 1px solid var(--border); }
+    button.danger { background: #7f1d1d; color: #fecaca; }
     .btn-primary { width: 100%; margin-top: 14px; padding: 12px; font-size: 0.98rem; }
     .warnings { margin-top: 10px; display: grid; gap: 6px; }
     .warn-box {
@@ -91,11 +70,11 @@
       color: #fcd34d;
       border-radius: 10px;
       padding: 9px 11px;
-      font-size: 0.86rem;
+      font-size: 0.85rem;
     }
     .stats {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
       gap: 10px;
       margin-bottom: 12px;
     }
@@ -111,99 +90,76 @@
       display: inline-block;
       padding: 3px 9px;
       border-radius: 999px;
-      font-size: 0.78rem;
+      font-size: 0.76rem;
       font-weight: 700;
       margin-top: 6px;
     }
     .b-low { background: rgba(22, 163, 74, 0.2); color: #86efac; }
     .b-med { background: rgba(217, 119, 6, 0.22); color: #fcd34d; }
     .b-high { background: rgba(220, 38, 38, 0.24); color: #fca5a5; }
-    table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
     td {
-      padding: 8px 4px;
+      padding: 7px 4px;
       border-bottom: 1px solid rgba(40, 56, 88, 0.6);
       vertical-align: top;
     }
-    td:first-child { color: var(--muted); width: 42%; }
+    td:first-child { color: var(--muted); width: 38%; }
     td:last-child { text-align: right; font-weight: 600; word-break: break-word; }
     .blur-target.blurred { filter: blur(6px); user-select: none; }
+    .preview-wrap { display: flex; gap: 12px; align-items: flex-start; flex-wrap: wrap; margin-top: 10px; }
+    .preview-wrap img {
+      width: 132px; height: 132px; object-fit: cover;
+      border-radius: 10px; border: 1px solid var(--border); background: var(--bg);
+    }
+    .grid-links { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 8px; margin-top: 8px; }
+    .link-btn {
+      display: block; text-align: center; background: var(--card-2);
+      border: 1px solid var(--border); color: #93c5fd; text-decoration: none;
+      border-radius: 10px; padding: 9px 10px; font-size: 0.86rem; font-weight: 600;
+    }
     .dork-list { display: grid; gap: 8px; }
     .dork-item {
-      display: flex;
-      gap: 8px;
-      align-items: center;
-      background: var(--card-2);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 8px 10px;
+      display: flex; gap: 8px; align-items: center;
+      background: var(--card-2); border: 1px solid var(--border);
+      border-radius: 10px; padding: 8px 10px;
     }
-    .dork-item a {
-      flex: 1;
-      color: #93c5fd;
-      text-decoration: none;
-      font-size: 0.9rem;
-      font-weight: 600;
-    }
+    .dork-item a { flex: 1; color: #93c5fd; text-decoration: none; font-size: 0.88rem; font-weight: 600; }
     .dork-item.visited { border-color: #22c55e66; opacity: 0.85; }
     .dork-item.visited a::after { content: " ✓"; color: #4ade80; }
     .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
     .chip {
-      background: var(--card-2);
-      border: 1px solid var(--border);
-      border-radius: 999px;
-      padding: 3px 9px;
-      font-size: 0.8rem;
-      color: #cbd5e1;
+      background: var(--card-2); border: 1px solid var(--border);
+      border-radius: 999px; padding: 3px 9px; font-size: 0.79rem; color: #cbd5e1;
     }
-    .check-list { display: grid; gap: 8px; }
-    .check-item {
-      display: flex;
-      gap: 9px;
-      align-items: flex-start;
-      font-size: 0.9rem;
-      cursor: pointer;
-    }
-    .check-item input { width: auto; margin-top: 3px; }
-    .draft-box {
-      white-space: pre-wrap;
-      background: var(--bg);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 11px;
-      font-size: 0.85rem;
-      color: #dbeafe;
-      margin-top: 8px;
-    }
-    .draft-list { display: grid; gap: 8px; margin-top: 10px; }
-    .draft-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      background: var(--card-2);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 8px 10px;
-      font-size: 0.85rem;
-    }
+    .chip.flag { border-color: rgba(220, 38, 38, 0.55); color: #fca5a5; }
     .ai-box {
-      background: var(--card-2);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 12px;
-      margin-bottom: 10px;
+      background: var(--card-2); border: 1px solid var(--border);
+      border-radius: 12px; padding: 12px; margin-bottom: 10px;
     }
-    .ai-list { margin: 6px 0 0; padding-left: 18px; font-size: 0.89rem; }
+    .ai-list { margin: 6px 0 0; padding-left: 18px; font-size: 0.88rem; }
     .ai-list li { margin-bottom: 5px; }
     .ai-chat-row { display: flex; gap: 8px; margin-top: 8px; }
     .ai-chat-row input { flex: 1; }
-    .muted { color: var(--muted); font-size: 0.83rem; }
+    .check-list { display: grid; gap: 8px; }
+    .check-item { display: flex; gap: 9px; align-items: flex-start; font-size: 0.89rem; cursor: pointer; }
+    .check-item input { width: auto; margin-top: 3px; }
+    .draft-box {
+      white-space: pre-wrap; background: var(--bg); border: 1px solid var(--border);
+      border-radius: 10px; padding: 11px; font-size: 0.84rem; color: #dbeafe; margin-top: 8px;
+    }
+    .draft-list { display: grid; gap: 8px; margin-top: 10px; }
+    .draft-row {
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+      background: var(--card-2); border: 1px solid var(--border);
+      border-radius: 10px; padding: 8px 10px; font-size: 0.85rem;
+    }
+    .muted { color: var(--muted); font-size: 0.82rem; }
   </style>
 </head>
 <body>
   <div class="wrap">
-    <h1>ScamOSINT Analyzer <span style="font-size:0.85rem;color:#93c5fd;">v0.3</span></h1>
-    <p class="sub">Analisis awal, normalisasi data, AI lokal pendamping korban, dan generator dorking (100% lokal di browser).</p>
+    <h1>ScamOSINT Analyzer <span style="font-size:0.85rem;color:#93c5fd;">v0.5</span></h1>
+    <p class="sub">URL parser sosmed, dork postingan & arsip, forensik foto lokal, tagar manual, cross-match AI lokal, dan draf laporan (100% lokal).</p>
 
     <div class="row-top">
       <button type="button" class="secondary" id="btnBlur">Mode Blur: OFF</button>
@@ -221,25 +177,27 @@
       <label for="platform">Bank / Platform</label>
       <select id="platform">
         <option value="">-- Pilih Bank / E-Wallet --</option>
-        <option>BCA</option>
-        <option>BRI</option>
-        <option>BNI</option>
-        <option>Mandiri</option>
-        <option>SeaBank</option>
-        <option>Jago</option>
-        <option>DANA</option>
-        <option>OVO</option>
-        <option>GoPay</option>
-        <option>ShopeePay</option>
+        <option>BCA</option><option>BRI</option><option>BNI</option><option>Mandiri</option>
+        <option>SeaBank</option><option>Jago</option><option>DANA</option><option>OVO</option>
+        <option>GoPay</option><option>ShopeePay</option>
       </select>
 
-      <label for="handle">Username Sosmed / Handle</label>
+      <label for="socialUrls">Link URL Profil Sosmed Pelaku (bisa lebih dari 1, pisahkan baris)</label>
+      <textarea id="socialUrls" placeholder="https://facebook.com/profile.php?id=1000...&#10;https://www.instagram.com/akun_target/&#10;https://www.tiktok.com/@akun_target"></textarea>
+
+      <label for="handle">Fallback Username / Handle (jika belum ada URL)</label>
       <input id="handle" placeholder="@username atau nama akun" autocomplete="off" />
 
-      <label for="notes">Kronologi Singkat</label>
-      <textarea id="notes" placeholder="Ceritakan singkat kronologi kejadian, nominal, atau tautan yang dikirim..."></textarea>
+      <label for="callerTags">Tagar Caller ID / Getcontact (Input Manual, pisahkan baris/koma)</label>
+      <textarea id="callerTags" placeholder="Contoh: online shop, penipu dp, blokir, nama_lain"></textarea>
 
-      <button type="submit" class="btn-primary">Analisis & Jalankan OSINT</button>
+      <label for="notes">Kronologi Singkat</label>
+      <textarea id="notes" placeholder="Ceritakan kronologi, nominal, tautan, atau desakan transaksi..."></textarea>
+
+      <label for="photoInput">Upload Foto Pelaku (JPG/PNG/WEBP)</label>
+      <input type="file" id="photoInput" accept="image/*" />
+
+      <button type="submit" class="btn-primary">Analisis Menyeluruh & Jalankan OSINT</button>
       <div class="warnings" id="warnings"></div>
     </form>
 
@@ -262,27 +220,49 @@
         <tr><td>Format Lokal / WA</td><td class="blur-target" id="outPhoneWa">-</td></tr>
         <tr><td>Operator / Prefix</td><td id="outOperator">-</td></tr>
         <tr><td>Rekening / E-Wallet</td><td class="blur-target" id="outAccount">-</td></tr>
-        <tr><td>Handle Bersih</td><td id="outHandle">-</td></tr>
+        <tr><td>URL Sosmed Terparsing</td><td id="outUrls">-</td></tr>
+        <tr><td>Handle / ID</td><td id="outHandle">-</td></tr>
       </table>
 
       <div style="margin-top:12px;">
-        <div class="muted">Entitas & Kata Kunci dari Kronologi</div>
+        <div class="muted">Entitas Kronologi & Tagar Manual</div>
         <div class="chips" id="extractedChips"></div>
       </div>
     </div>
 
+    <div class="card" id="photoCard" style="display:none;">
+      <h3 style="margin:0 0 8px;font-size:1rem;">Forensik Foto & Pelacakan Publik</h3>
+      <div class="preview-wrap">
+        <img id="photoPreview" alt="Preview foto pelaku" />
+        <div style="flex:1;min-width:220px;">
+          <table>
+            <tr><td>Nama / Tipe</td><td id="pMeta">-</td></tr>
+            <tr><td>Resolusi</td><td id="pRes">-</td></tr>
+            <tr><td>Ukuran</td><td id="pSize">-</td></tr>
+            <tr><td>Sinyal AI vs Asli</td><td id="pAiSignal">-</td></tr>
+            <tr><td>SHA-256</td><td class="blur-target" id="pHash">-</td></tr>
+          </table>
+        </div>
+      </div>
+      <div class="grid-links">
+        <a class="link-btn" href="https://lens.google.com/" target="_blank" rel="noopener noreferrer">Google Lens</a>
+        <a class="link-btn" href="https://yandex.com/images/" target="_blank" rel="noopener noreferrer">Yandex Images</a>
+        <a class="link-btn" href="https://www.bing.com/visualsearch" target="_blank" rel="noopener noreferrer">Bing Visual Search</a>
+      </div>
+    </div>
+
     <div class="card" id="aiCard">
-      <h3 style="margin:0 0 8px;font-size:1rem;">AI Lokal Pendamping Korban</h3>
+      <h3 style="margin:0 0 8px;font-size:1rem;">AI Lokal Pendamping Korban & Cross-Match</h3>
       <div class="ai-box">
-        <div class="muted">Kecocokan Pola & Draft Tersimpan</div>
+        <div class="muted">Kecocokan Lintas Draft, Kontradiksi & Taktik</div>
         <ul class="ai-list" id="aiMatches">
-          <li>Jalankan analisis untuk mendeteksi kecocokan identitas, kontradiksi, dan taktik penipuan.</li>
+          <li>Jalankan analisis untuk mencocokkan nomor HP, rekening, URL/ID sosmed, hash foto, dan kronologi.</li>
         </ul>
       </div>
       <div class="ai-box">
         <div class="muted">Rekomendasi Langkah Aman</div>
         <ul class="ai-list" id="aiActions">
-          <li>Amankan screenshot chat, profil, dan bukti transfer sebelum memblokir akun.</li>
+          <li>Amankan screenshot profil, URL, chat, dan bukti transfer sebelum memblokir akun.</li>
         </ul>
       </div>
       <div class="ai-box">
@@ -296,35 +276,35 @@
     </div>
 
     <div class="card" id="dorkCard" style="display:none;">
-      <h3 style="margin:0 0 10px;font-size:1rem;">Tautan OSINT / Google Dorking</h3>
+      <h3 style="margin:0 0 10px;font-size:1rem;">Tautan OSINT / Google Dorking (Profil, Postingan, Arsip & Tagar)</h3>
       <div class="dork-list" id="dorkList"></div>
     </div>
 
     <div class="card">
-      <h3 style="margin:0 0 8px;font-size:1rem;">Evidence Checklist (Pelaporan)</h3>
+      <h3 style="margin:0 0 8px;font-size:1rem;">Evidence Checklist & Draf Laporan</h3>
       <div class="check-list" id="checklist">
-        <label class="check-item"><input type="checkbox" data-ev="Screenshot profil & bio pelaku" /> Screenshot profil, ID/URL akun, dan bio pelaku</label>
-        <label class="check-item"><input type="checkbox" data-ev="Screenshot chat & desakan transaksi" /> Screenshot percakapan, nomor kontak, dan tautan yang dikirim</label>
-        <label class="check-item"><input type="checkbox" data-ev="Bukti transfer / mutasi rekening" /> Bukti transfer, nomor referensi, atau mutasi rekening/e-wallet</label>
-        <label class="check-item"><input type="checkbox" data-ev="Catatan waktu & nominal kejadian" /> Catatan tanggal/jam kejadian, nominal, dan kronologi singkat</label>
+        <label class="check-item"><input type="checkbox" data-ev="URL & ID profil sosmed" /> URL & ID profil sosmed (bukan hanya username)</label>
+        <label class="check-item"><input type="checkbox" data-ev="Screenshot chat & tautan" /> Screenshot chat utuh, tanggal/jam, dan tautan yang dikirim</label>
+        <label class="check-item"><input type="checkbox" data-ev="Bukti transfer & referensi" /> Bukti transfer, mutasi rekening/e-wallet, dan nomor referensi</label>
+        <label class="check-item"><input type="checkbox" data-ev="Foto & hash SHA-256" /> Foto pelaku/barang beserta nilai hash SHA-256</label>
+        <label class="check-item"><input type="checkbox" data-ev="Tagar Caller ID manual" /> Catatan/tagar Caller ID yang sudah diverifikasi manual</label>
       </div>
-
       <div class="row-top" style="margin-top:12px;">
         <button type="button" class="secondary" id="btnCopyDraft">Salin Draf Laporan</button>
         <button type="button" class="secondary" id="btnDownloadTxt">Unduh Ringkasan (.txt)</button>
       </div>
-      <div class="draft-box" id="reportDraft">Isi form lalu klik "Analisis & Jalankan OSINT" untuk membuat draf laporan.</div>
+      <div class="draft-box" id="reportDraft">Isi form lalu klik "Analisis Menyeluruh & Jalankan OSINT".</div>
     </div>
 
     <div class="card">
       <h3 style="margin:0 0 4px;font-size:1rem;">Draft Kasus Tersimpan (Lokal)</h3>
-      <div class="muted">Disimpan hanya di browser perangkat ini (localStorage).</div>
+      <div class="muted">Dipakai juga sebagai basis cross-matching di perangkat ini.</div>
       <div class="draft-list" id="savedDrafts"></div>
     </div>
   </div>
 
   <script>
-    const STORAGE_KEY = "scamosint_drafts_v02";
+    const STORAGE_KEY = "scamosint_drafts_v05";
     const PREFIX_MAP = [
       { p: ["0811","0812","0813","0821","0822","0823","0851","0852","0853"], name: "Telkomsel" },
       { p: ["0814","0815","0816","0855","0856","0857","0858"], name: "Indosat (IM3)" },
@@ -334,20 +314,14 @@
       { p: ["0881","0882","0883","0884","0885","0886","0887","0888","0889"], name: "Smartfren" }
     ];
     const RISK_KEYWORDS = [
-      { kw: "love scam", w: 15 },
-      { kw: "scam", w: 15 },
-      { kw: "transfer", w: 12 },
-      { kw: "dp", w: 12 },
-      { kw: "pajak", w: 15 },
-      { kw: "biaya admin", w: 15 },
-      { kw: "link", w: 10 },
-      { kw: "palsu", w: 15 },
-      { kw: "investasi", w: 15 },
-      { kw: "cod", w: 8 }
+      { kw: "love scam", w: 15 }, { kw: "scam", w: 15 }, { kw: "transfer", w: 12 },
+      { kw: "dp", w: 12 }, { kw: "pajak", w: 15 }, { kw: "biaya admin", w: 15 },
+      { kw: "link", w: 10 }, { kw: "palsu", w: 15 }, { kw: "investasi", w: 15 }, { kw: "cod", w: 8 }
     ];
 
     let blurEnabled = false;
     let currentReport = null;
+    let currentPhotoInfo = null;
 
     const $ = (id) => document.getElementById(id);
     const esc = (s) => String(s || "").replace(/[&<>"']/g, (m) => ({
@@ -362,9 +336,8 @@
       let d = String(raw || "").replace(/\D/g, "");
       if (!d) return { digits: "", p62: "", p0: "", valid: false };
       if (d.startsWith("0")) d = "62" + d.slice(1);
-      const p62 = d;
       const p0 = d.startsWith("62") ? "0" + d.slice(2) : d;
-      return { digits: d, p62, p0, valid: d.length >= 9 && d.length <= 15 };
+      return { digits: d, p62: d, p0, valid: d.length >= 9 && d.length <= 15 };
     }
 
     function detectOperator(p0) {
@@ -373,22 +346,47 @@
       return found ? `${found.name} (${head})` : (head ? `Tidak dikenali (${head})` : "-");
     }
 
-    function normalizeHandle(raw) {
-      const cleaned = String(raw || "").trim().replace(/^@+/, "").replace(/\s+/g, "");
-      return cleaned ? "@" + cleaned : "";
+    function parseSocialUrls(rawText) {
+      const lines = String(rawText || "").split(/\n+/).map((s) => s.trim()).filter(Boolean);
+      const parsed = [];
+      for (const line of lines) {
+        let norm = line;
+        if (!/^https?:\/\//i.test(norm)) norm = "https://" + norm;
+        try {
+          const u = new URL(norm);
+          const host = u.hostname.replace(/^www\.|^m\./i, "").toLowerCase();
+          const path = u.pathname.replace(/\/+$/, "");
+          const id = u.searchParams.get("id") || "";
+          let platform = "Sosmed";
+          if (host.includes("facebook.com") || host.includes("fb.watch")) platform = "Facebook";
+          else if (host.includes("instagram.com")) platform = "Instagram";
+          else if (host.includes("tiktok.com")) platform = "TikTok";
+          else if (host === "t.me" || host.includes("telegram.me")) platform = "Telegram";
+          else if (host === "x.com" || host.includes("twitter.com")) platform = "X";
+          const segs = path.split("/").filter(Boolean);
+          const handle = id ? `id:${id}` : (segs[0] && segs[0] !== "profile.php" ? segs[0].replace(/^@/, "") : "");
+          parsed.push({ valid: true, platform, cleanUrl: `${host}${path}${id ? `?id=${id}` : ""}`, id, handle });
+        } catch {
+          parsed.push({ valid: false, raw: line, platform: "Invalid", cleanUrl: line, id: "", handle: "" });
+        }
+      }
+      return parsed;
     }
 
-    function tokenize(text) {
-      return [...new Set(String(text || "").toLowerCase().replace(/[^a-z0-9\s]/g, " ").split(/\s+/).filter((t) => t.length >= 3))];
-    }
-
-    function jaccard(a, b) {
-      if (!a.length || !b.length) return 0;
-      const setA = new Set(a);
-      const setB = new Set(b);
-      const inter = [...setA].filter((x) => setB.has(x)).length;
-      const union = new Set([...setA, ...setB]).size;
-      return union ? inter / union : 0;
+    function parseCallerTags(rawText, handleText) {
+      const lines = String(rawText || "").split(/[\n,;]+/).map((s) => s.replace(/^[-*•#\s]+/, "").trim()).filter(Boolean);
+      const tags = [...new Map(lines.map((t) => [t.toLowerCase(), t])).values()];
+      const riskWords = ["penipu", "scam", "tipu", "blokir", "fake", "spam", "debt", "collector", "pinjol", "hacker"];
+      const flagged = [];
+      let riskBonus = 0;
+      for (const tag of tags) {
+        const low = tag.toLowerCase();
+        const hits = riskWords.filter((w) => low.includes(w));
+        if (hits.length) { flagged.push({ tag, hits }); riskBonus += 6; }
+      }
+      const h = String(handleText || "").replace(/^@+/, "").toLowerCase();
+      const nameMismatch = h.length >= 3 && tags.length > 0 && !tags.some((t) => t.toLowerCase().includes(h));
+      return { tags, flagged, nameMismatch, riskBonus: Math.min(24, riskBonus) };
     }
 
     function extractNotes(text) {
@@ -399,106 +397,131 @@
       return { urls, amounts, matchedKw };
     }
 
-    function runLocalAi(data) {
-      const matches = [];
-      const actions = [];
-      const lowerNotes = (data.notes || "").toLowerCase();
+    async function sha256File(file) {
+      const buf = await file.arrayBuffer();
+      const hash = await crypto.subtle.digest("SHA-256", buf);
+      return [...new Uint8Array(hash)].map((b) => b.toString(16).padStart(2, "0")).join("");
+    }
 
-      // 1. Kontradiksi & red flag
-      if (data.accountRaw && data.accountDigits.length < 5) {
-        matches.push(`Kontradiksi input: rekening diisi "${data.accountRaw}" tanpa nomor digit yang valid.`);
+    function analyzeAiHeuristic(img, file) {
+      const w = img.naturalWidth, h = img.naturalHeight;
+      const signals = [];
+      let score = 0;
+      if (w === h && w >= 512) { score += 25; signals.push("1:1 resolusi menengah-tinggi"); }
+      if (w % 64 === 0 && h % 64 === 0 && w >= 512) { score += 20; signals.push("kelipatan 64px"); }
+      if (file.type === "image/webp" && file.size < 250000) { score += 15; signals.push("WEBP ringkas"); }
+      const c = document.createElement("canvas");
+      c.width = 64; c.height = 64;
+      const ctx = c.getContext("2d");
+      ctx.drawImage(img, 0, 0, 64, 64);
+      const px = ctx.getImageData(0, 0, 64, 64).data;
+      let sum = 0, sumSq = 0;
+      const n = px.length / 4;
+      for (let i = 0; i < px.length; i += 4) {
+        const lum = 0.299 * px[i] + 0.587 * px[i + 1] + 0.114 * px[i + 2];
+        sum += lum; sumSq += lum * lum;
       }
-      if (["DANA","OVO","GoPay","ShopeePay"].includes(data.platform) && data.accountDigits && data.phone.p0 && data.accountDigits !== data.phone.p0 && data.accountDigits !== data.phone.p62) {
-        matches.push("Catatan kecocokan: e-wallet umumnya memakai nomor HP terdaftar, cek apakah nomor tujuan memang berbeda.");
-      }
-      if (/buruan|sekarang|terakhir|blokir|denda|rahasia/.test(lowerNotes)) {
-        matches.push("Taktik manipulasi terdeteksi: ada indikasi tekanan waktu/urgensi pada kronologi.");
-      }
-      if (/sayang|cinta|jodoh|nikah|kirim paket|bea cukai|pajak/.test(lowerNotes)) {
-        matches.push("Pola sosial/romance/advance-fee terdeteksi: waspadai permintaan biaya pelepasan dana/paket.");
-      }
+      const variance = Math.max(0, sumSq / n - (sum / n) ** 2);
+      if (variance < 900) { score += 20; signals.push("variansi rendah"); }
+      const label = score >= 50 ? "Indikasi AI / Editan" : score >= 25 ? "Tidak Pasti" : "Cenderung Foto Asli";
+      return `${label} (${Math.min(95, score)}% • ${signals.join(", ") || "pola umum"})`;
+    }
 
-      // 2. Pencocokan dengan draft tersimpan
-      const drafts = getDrafts().filter((d) => d.id !== data.id);
-      const curTokens = tokenize(`${data.handleClean} ${data.notes}`);
-      for (const d of drafts) {
-        const reasons = [];
-        if (data.phone.p62 && d.phone?.p62 === data.phone.p62) reasons.push("nomor HP sama");
-        if (data.accountDigits && d.accountDigits === data.accountDigits) reasons.push("rekening sama");
-        if (data.handleClean && d.handleClean && d.handleClean.toLowerCase() === data.handleClean.toLowerCase()) reasons.push("handle sama");
-        const sim = jaccard(curTokens, tokenize(`${d.handleClean || ""} ${d.notes || ""}`));
-        if (sim >= 0.35) reasons.push(`kemiripan kronologi ${Math.round(sim * 100)}%`);
-        if (reasons.length) {
-          matches.push(`Cocok dengan draft "${d.handle || d.phone?.p62 || "Tanpa Label"}" (${reasons.join(", ")}).`);
+    function buildDorks(data) {
+      const g = (q) => `https://www.google.com/search?q=${encodeURIComponent(q)}`;
+      const list = [];
+
+      if (data.phone.p62) {
+        list.push({ label: "Cek No. HP + Penipu", url: g(`"${data.phone.p0}" OR "${data.phone.p62}" (penipu OR scam OR modus)`) });
+        list.push({ label: "No. HP di Sosmed Publik", url: g(`"${data.phone.p0}" OR "${data.phone.p62}" (site:facebook.com OR site:instagram.com OR site:tiktok.com)`) });
+        list.push({ label: "WhatsApp (wa.me)", url: `https://wa.me/${data.phone.p62}` });
+        list.push({ label: "Dork Tagar / Caller ID Publik", url: g(`("${data.phone.p0}" OR "${data.phone.p62}") (getcontact OR truecaller OR callerid OR tag)`) });
+      }
+      if (data.accountDigits) {
+        const plat = data.platform ? `"${data.platform}" ` : "";
+        list.push({ label: "Cek Rekening / E-Wallet", url: g(`${plat}"${data.accountDigits}" (penipu OR blokir OR laporan OR scam)`) });
+        if (data.phone.p62) {
+          list.push({ label: "Kombinasi HP + Rekening", url: g(`("${data.phone.p0}" OR "${data.phone.p62}") "${data.accountDigits}"`) });
         }
       }
-
-      if (!matches.length) {
-        matches.push("Belum ada kecocokan silang di draft lokal; lanjutkan verifikasi via dorking dan bukti resmi.");
+      for (const u of data.parsedUrls.filter((x) => x.valid)) {
+        const target = u.id ? `"${u.id}"` : `"${u.cleanUrl}"`;
+        list.push({ label: `Exact URL (${u.platform})`, url: g(`"${u.cleanUrl}"`) });
+        list.push({ label: `Postingan & Komentar (${u.platform})`, url: g(`${target} (post OR posts OR share OR komentar OR penipu OR scam)`) });
+        list.push({ label: `Arsip Web (${u.platform})`, url: `https://web.archive.org/web/*/${encodeURIComponent("https://" + u.cleanUrl)}` });
       }
+      if (!data.parsedUrls.some((x) => x.valid) && data.handleClean) {
+        list.push({ label: `Fallback Handle @${data.handleClean}`, url: g(`"${data.handleClean}" (penipu OR scam OR modus)`) });
+      }
+      if (data.notes) {
+        const shortNote = data.notes.slice(0, 42).replace(/\s+/g, " ").trim();
+        list.push({ label: "Jejak Kronologi Umum", url: g(`"${shortNote}" (penipuan OR scam OR korban)`) });
+      }
+      return list;
+    }
 
-      // 3. Rekomendasi tindakan untuk korban
+    function crossMatchCases(current, drafts) {
+      const out = [];
+      const curTokens = new Set(String(current.notes || "").toLowerCase().split(/\W+/).filter((w) => w.length >= 4));
+      for (const d of drafts) {
+        if (d.id === current.id) continue;
+        const hits = [];
+        let pts = 0;
+        if (current.photo?.hash && d.photo?.hash && current.photo.hash === d.photo.hash) { hits.push("SHA-256 foto identik"); pts += 45; }
+        if (current.accountDigits && d.accountDigits && current.accountDigits === d.accountDigits) { hits.push("rekening sama"); pts += 40; }
+        const curUrls = new Set((current.parsedUrls || []).filter((u) => u.valid).map((u) => u.cleanUrl));
+        const dUrls = new Set((d.parsedUrls || []).filter((u) => u.valid).map((u) => u.cleanUrl));
+        if ([...curUrls].some((u) => dUrls.has(u))) { hits.push("URL sosmed sama"); pts += 35; }
+        if (current.phone?.p62 && d.phone?.p62 && current.phone.p62 === d.phone.p62) { hits.push("nomor HP sama"); pts += 25; }
+        const dTokens = new Set(String(d.notes || "").toLowerCase().split(/\W+/).filter((w) => w.length >= 4));
+        const overlap = [...curTokens].filter((t) => dTokens.has(t));
+        if (overlap.length >= 2) { hits.push(`irisan kronologi: ${overlap.slice(0, 4).join(", ")}`); pts += 15; }
+        if (hits.length) {
+          out.push(`${pts >= 50 ? "Cocok Kuat" : pts >= 25 ? "Cocok Sedang" : "Cocok Pola"} dengan draft "${d.handle || d.phone?.p62 || "Tanpa Label"}" (${hits.join(", ")})`);
+        }
+      }
+      return out;
+    }
+
+    function runLocalAi(data) {
+      const matches = crossMatchCases(data, getDrafts());
+      const lowerNotes = (data.notes || "").toLowerCase();
+
+      if (data.accountRaw && data.accountDigits.length < 5) matches.push(`Kontradiksi: rekening diisi "${data.accountRaw}" tanpa digit valid.`);
+      if (data.callerTags.nameMismatch) matches.push("Ketidaksesuaian nama: handle tidak muncul pada tagar Caller ID manual.");
+      if (/buruan|sekarang|terakhir|blokir|denda|rahasia/.test(lowerNotes)) matches.push("Taktik urgensi/ancaman terdeteksi di kronologi.");
+      if (/sayang|cinta|jodoh|paket|bea cukai|pajak/.test(lowerNotes)) matches.push("Pola sosial/romance/advance-fee terdeteksi.");
+
+      if (!matches.length) matches.push("Belum ada kecocokan silang di draft lokal; lanjutkan dorking & verifikasi manual.");
+
+      const actions = [];
       if (data.accountDigits || /transfer|bayar|dp/.test(lowerNotes)) {
-        actions.push("Segera hubungi call center bank/e-wallet terkait dengan membawa bukti transfer & nomor referensi.");
-        actions.push("Siapkan kronologi tertulis (tanggal, nominal, kanal) untuk laporan pengaduan resmi.");
+        actions.push("Hubungi call center bank/e-wallet dengan bukti transfer & nomor referensi.");
       }
-      if (data.extracted.urls.length) {
-        actions.push("Jangan klik ulang tautan mencurigakan; simpan URL sebagai teks saja untuk dokumentasi.");
-      }
-      actions.push("Ekspor screenshot chat & profil sebelum pelaku menghapus akun atau memblokir nomor.");
-      actions.push("Aktifkan Mode Blur sebelum membagikan tangkapan layar ke grup atau pendamping.");
+      if (data.extracted.urls.length) actions.push("Jangan klik ulang tautan mencurigakan; simpan URL sebagai teks.");
+      actions.push("Simpan bukti chat, URL profil, dan hash foto sebelum memblokir akun.");
+      actions.push("Aktifkan Mode Blur sebelum membagikan screenshot.");
 
       $("aiMatches").innerHTML = matches.map((m) => `<li>${esc(m)}</li>`).join("");
       $("aiActions").innerHTML = actions.map((a) => `<li>${esc(a)}</li>`).join("");
     }
 
-    function buildDorks(data) {
-      const list = [];
-      const google = (q) => `https://www.google.com/search?q=${encodeURIComponent(q)}`;
-
-      if (data.phone.p62) {
-        list.push({ label: "Cek No. HP + Penipu", url: google(`"${data.phone.p0}" OR "${data.phone.p62}" (penipu OR scam OR modus)`) });
-        list.push({ label: "Cek No. HP di Sosmed", url: google(`"${data.phone.p0}" OR "${data.phone.p62}" (site:facebook.com OR site:tiktok.com OR site:instagram.com)`) });
-        list.push({ label: "Cek Jejak WhatsApp", url: google(`site:wa.me/${data.phone.p62} OR "${data.phone.p62}" whatsapp`) });
-      }
-      if (data.accountDigits) {
-        const plat = data.platform ? `"${data.platform}" ` : "";
-        list.push({ label: "Cek Rekening / E-Wallet", url: google(`${plat}"${data.accountDigits}" (penipu OR blokir OR laporan OR scam)`) });
-      }
-      if (data.handleClean) {
-        const u = data.handleClean;
-        list.push({ label: "OSINT TikTok", url: google(`site:tiktok.com "@${u}" OR "tiktok.com/@${u}"`) });
-        list.push({ label: "OSINT Facebook", url: google(`site:facebook.com "${u}"`) });
-        list.push({ label: "OSINT Instagram", url: google(`site:instagram.com "${u}"`) });
-        list.push({ label: "OSINT Telegram", url: google(`site:t.me "${u}"`) });
-      }
-      if (data.notes) {
-        const shortNote = data.notes.slice(0, 40).replace(/\s+/g, " ").trim();
-        list.push({ label: "Jejak Digital Umum", url: google(`"${shortNote}" (penipuan OR scam OR korban)`) });
-      }
-      return list;
-    }
-
-    function getCheckedEvidence() {
-      return [...document.querySelectorAll("#checklist input[type=checkbox]:checked")].map((el) => el.dataset.ev);
-    }
-
     function buildReportText(data) {
-      const ev = getCheckedEvidence();
+      const ev = [...document.querySelectorAll("#checklist input:checked")].map((el) => el.dataset.ev);
+      const urls = (data.parsedUrls || []).map((u) => u.cleanUrl).join(", ");
       return [
-        "RINGKASAN AWAL KASUS (ScamOSINT Analyzer v0.3)",
-        "----------------------------------------------",
-        `Nomor HP (62) : ${data.phone.p62 || "-"}`,
-        `Operator      : ${data.operator}`,
+        "RINGKASAN KASUS (ScamOSINT Analyzer v0.5)",
+        "----------------------------------------",
+        `No. HP (62)   : ${data.phone.p62 || "-"} (${data.operator})`,
         `Rekening/EW   : ${data.platform || "-"} / ${data.accountRaw || "-"}`,
+        `URL Sosmed    : ${urls || "-"}`,
         `Handle        : ${data.handle || "-"}`,
-        `Kelengkapan   : ${data.completeness}%`,
-        `Indikasi Skor : ${data.riskScore}% (${data.riskLabel})`,
-        `URL Terdeteksi: ${data.extracted.urls.join(", ") || "-"}`,
-        `Bukti Dicentang: ${ev.join("; ") || "Belum ada"}`,
-        `Kronologi     : ${data.notes || "-"}`,
-        "",
-        "Catatan: Hasil analisis awal berbasis OSINT & AI lokal, bukan verifikasi resmi."
+        `Tagar Manual  : ${data.callerTags.tags.join(", ") || "-"}`,
+        `Foto SHA-256  : ${data.photo?.hash || "-"}`,
+        `Sinyal AI Foto: ${data.photo?.aiSignal || "-"}`,
+        `Risiko Awal   : ${data.riskScore}% (${data.riskLabel})`,
+        `Bukti         : ${ev.join("; ") || "Belum ada"}`,
+        `Kronologi     : ${data.notes || "-"}`
       ].join("\n");
     }
 
@@ -508,7 +531,7 @@
       $("dorkCard").style.display = "block";
 
       $("completenessVal").textContent = `${data.completeness}%`;
-      $("completenessHint").textContent = `${data.filledCount}/5 field terisi`;
+      $("completenessHint").textContent = `${data.filledCount}/6 indikator terisi`;
       $("riskScoreVal").textContent = `${data.riskScore}%`;
 
       const badge = $("riskBadge");
@@ -519,16 +542,30 @@
       $("outPhoneWa").textContent = data.phone.p62 ? `${data.phone.p0} / wa.me/${data.phone.p62}` : "-";
       $("outOperator").textContent = data.operator;
       $("outAccount").textContent = data.accountRaw ? `${data.platform ? data.platform + " - " : ""}${data.accountRaw}` : "-";
-      $("outHandle").textContent = data.handle || "-";
+      $("outUrls").textContent = data.parsedUrls.length ? data.parsedUrls.map((u) => `${u.platform}: ${u.cleanUrl}`).join(" | ") : "-";
+      $("outHandle").textContent = data.handle || (data.parsedUrls.find((u) => u.id)?.id ? `id:${data.parsedUrls.find((u) => u.id).id}` : "-");
 
       const chips = [
-        ...data.extracted.matchedKw.map((k) => `Keyword: ${k.kw}`),
-        ...data.extracted.urls.map((u) => `URL: ${u}`),
-        ...data.extracted.amounts.map((a) => `Nominal: ${a}`)
+        ...data.extracted.matchedKw.map((k) => ({ text: `KW: ${k.kw}`, flag: false })),
+        ...data.extracted.urls.map((u) => ({ text: `URL: ${u}`, flag: false })),
+        ...data.callerTags.tags.map((t) => ({
+          text: `Tag: ${t}`,
+          flag: data.callerTags.flagged.some((f) => f.tag === t)
+        }))
       ];
       $("extractedChips").innerHTML = chips.length
-        ? chips.map((c) => `<span class="chip">${esc(c)}</span>`).join("")
-        : `<span class="muted">Tidak ada entitas tambahan terdeteksi.</span>`;
+        ? chips.map((c) => `<span class="chip ${c.flag ? "flag" : ""}">${esc(c.text)}</span>`).join("")
+        : `<span class="muted">Tidak ada entitas tambahan.</span>`;
+
+      if (data.photo) {
+        $("photoCard").style.display = "block";
+        $("photoPreview").src = data.photo.previewUrl;
+        $("pMeta").textContent = `${data.photo.name} (${data.photo.type})`;
+        $("pRes").textContent = `${data.photo.w} × ${data.photo.h} px`;
+        $("pSize").textContent = `${data.photo.sizeKb} KB`;
+        $("pAiSignal").textContent = data.photo.aiSignal;
+        $("pHash").textContent = `${data.photo.hash.slice(0, 16)}…${data.photo.hash.slice(-8)}`;
+      }
 
       const dorks = buildDorks(data);
       $("dorkList").innerHTML = dorks.length
@@ -538,17 +575,15 @@
               <button type="button" class="secondary" data-copy="${esc(d.url)}">Salin</button>
             </div>
           `).join("")
-        : `<span class="muted">Isi minimal satu identitas untuk membuat tautan dorking.</span>`;
+        : `<span class="muted">Isi minimal satu identitas untuk membuat dork.</span>`;
 
-      $("reportDraft").textContent = buildReportText(data);
       runLocalAi(data);
+      $("reportDraft").textContent = buildReportText(data);
       applyBlur();
     }
 
     function applyBlur() {
-      document.querySelectorAll(".blur-target").forEach((el) => {
-        el.classList.toggle("blurred", blurEnabled);
-      });
+      document.querySelectorAll(".blur-target").forEach((el) => el.classList.toggle("blurred", blurEnabled));
       $("btnBlur").textContent = `Mode Blur: ${blurEnabled ? "ON" : "OFF"}`;
     }
 
@@ -561,7 +596,7 @@
       $("savedDrafts").innerHTML = items.map((it) => `
         <div class="draft-row">
           <div>
-            <strong>${esc(it.handle || it.phone?.p62 || "Kasus Tanpa Label")}</strong>
+            <strong>${esc(it.handle || it.phone?.p62 || it.parsedUrls?.[0]?.cleanUrl || "Kasus")}</strong>
             <div class="muted">${esc(it.platform || "-")} • Risiko ${esc(it.riskScore)}% • ${esc(it.savedAt)}</div>
           </div>
           <button type="button" class="secondary" data-load="${esc(it.id)}">Muat</button>
@@ -569,69 +604,105 @@
       `).join("");
     }
 
-    $("osintForm").addEventListener("submit", (e) => {
+    $("photoInput").addEventListener("change", () => {
+      const file = $("photoInput").files?.[0];
+      if (!file) { currentPhotoInfo = null; return; }
+      const previewUrl = URL.createObjectURL(file);
+      const img = new Image();
+      img.onload = async () => {
+        currentPhotoInfo = {
+          name: file.name,
+          type: file.type || "unknown",
+          w: img.naturalWidth,
+          h: img.naturalHeight,
+          sizeKb: (file.size / 1024).toFixed(1),
+          aiSignal: analyzeAiHeuristic(img, file),
+          hash: await sha256File(file),
+          previewUrl
+        };
+      };
+      img.src = previewUrl;
+    });
+
+    $("osintForm").addEventListener("submit", async (e) => {
       e.preventDefault();
       const warnings = [];
       const phoneRaw = $("phone").value.trim();
       const accountRaw = $("account").value.trim();
       const platform = $("platform").value;
+      const socialUrlsRaw = $("socialUrls").value.trim();
       const handleRaw = $("handle").value.trim();
+      const callerTagsRaw = $("callerTags").value.trim();
       const notes = $("notes").value.trim();
 
+      const file = $("photoInput").files?.[0];
+      if (file && !currentPhotoInfo) {
+        const previewUrl = URL.createObjectURL(file);
+        const img = new Image();
+        await new Promise((res) => { img.onload = res; img.src = previewUrl; });
+        currentPhotoInfo = {
+          name: file.name, type: file.type || "unknown", w: img.naturalWidth, h: img.naturalHeight,
+          sizeKb: (file.size / 1024).toFixed(1), aiSignal: analyzeAiHeuristic(img, file),
+          hash: await sha256File(file), previewUrl
+        };
+      }
+
       const phone = normalizePhone(phoneRaw);
-      if (phoneRaw && !phone.valid) warnings.push("Format nomor HP kurang dari 9 digit atau tidak valid.");
-
+      if (phoneRaw && !phone.valid) warnings.push("Nomor HP kurang dari 9 digit atau tidak valid.");
       const accountDigits = accountRaw.replace(/\D/g, "");
-      if (accountRaw && accountDigits.length < 5) {
-        warnings.push("Kolom rekening/e-wallet sebaiknya berisi angka (bukan nama platform saja).");
-      }
+      if (accountRaw && accountDigits.length < 5) warnings.push("Kolom rekening sebaiknya berisi angka valid.");
 
-      const handle = normalizeHandle(handleRaw);
+      const parsedUrls = parseSocialUrls(socialUrlsRaw);
+      if (parsedUrls.some((u) => !u.valid)) warnings.push("Ada URL sosmed yang tidak valid.");
+
+      const handle = handleRaw ? "@" + handleRaw.replace(/^@+/, "").replace(/\s+/g, "") : "";
       const handleClean = handle.replace(/^@/, "");
-      if (handleRaw && /\s/.test(handleRaw)) {
-        warnings.push("Username mengandung spasi; otomatis dibersihkan untuk query OSINT.");
-      }
+      const callerTags = parseCallerTags(callerTagsRaw, handleClean);
+      const extracted = extractNotes(notes);
 
       $("warnings").innerHTML = warnings.map((w) => `<div class="warn-box">${esc(w)}</div>`).join("");
 
-      const extracted = extractNotes(notes);
-      const filledCount = [phone.valid, accountDigits.length >= 5, !!platform, !!handleClean, !!notes].filter(Boolean).length;
-      const completeness = Math.round((filledCount / 5) * 100);
+      const filledCount = [
+        phone.valid, accountDigits.length >= 5, parsedUrls.some((u) => u.valid),
+        callerTags.tags.length > 0, !!notes, !!currentPhotoInfo
+      ].filter(Boolean).length;
+      const completeness = Math.round((filledCount / 6) * 100);
 
       let riskScore = 0;
-      if (phone.valid) riskScore += 15;
-      if (accountDigits.length >= 5) riskScore += 20;
-      if (handleClean) riskScore += 10;
-      riskScore += Math.min(35, extracted.matchedKw.reduce((s, k) => s + k.w, 0));
-      if (extracted.urls.length) riskScore += 10;
+      if (phone.valid) riskScore += 12;
+      if (accountDigits.length >= 5) riskScore += 18;
+      if (parsedUrls.some((u) => u.valid)) riskScore += 10;
+      if (currentPhotoInfo) riskScore += 8;
+      riskScore += Math.min(28, extracted.matchedKw.reduce((s, k) => s + k.w, 0));
+      riskScore += callerTags.riskBonus;
       riskScore = Math.min(100, riskScore);
 
       const riskLabel = riskScore >= 60 ? "Risiko Tinggi" : riskScore >= 30 ? "Risiko Sedang" : "Risiko Rendah";
 
       renderResult({
         id: String(Date.now()),
-        phoneRaw, accountRaw, accountDigits, platform, handle, handleClean, notes,
-        phone, operator: phone.valid ? detectOperator(phone.p0) : "-",
-        extracted, filledCount, completeness, riskScore, riskLabel,
+        phoneRaw, accountRaw, accountDigits, platform, socialUrlsRaw, parsedUrls,
+        handle, handleClean, callerTags, notes, phone,
+        operator: phone.valid ? detectOperator(phone.p0) : "-",
+        extracted, photo: currentPhotoInfo ? { ...currentPhotoInfo, previewUrl: "" } : null,
+        filledCount, completeness, riskScore, riskLabel,
         savedAt: new Date().toLocaleString("id-ID")
       });
+      if (currentPhotoInfo) {
+        $("photoCard").style.display = "block";
+        $("photoPreview").src = currentPhotoInfo.previewUrl;
+      }
     });
 
     $("btnAskAi").addEventListener("click", () => {
       const q = ($("aiQuestion").value || "").toLowerCase().trim();
-      if (!q) {
-        $("aiAnswer").textContent = "Tulis pertanyaan singkat dulu, misalnya: habis transfer harus apa?";
-        return;
-      }
-      if (/transfer|bayar|saldo|bank|dana|ovo|gopay/.test(q)) {
-        $("aiAnswer").textContent = "1) Simpan bukti transfer/mutasi & nomor referensi. 2) Hubungi CS bank/e-wallet secepatnya untuk catatan/blokir penerima. 3) Jangan kirim dana tambahan dengan alasan 'biaya admin/pajak'.";
+      if (!q) { $("aiAnswer").textContent = "Tulis pertanyaan singkat dulu."; return; }
+      if (/transfer|bayar|bank|dana|ovo|gopay/.test(q)) {
+        $("aiAnswer").textContent = "1) Simpan bukti transfer & referensi. 2) Hubungi CS bank/e-wallet secepatnya. 3) Jangan kirim biaya admin/pajak tambahan.";
       } else if (/cocok|sama|draft|pola/.test(q)) {
-        const items = [...$("aiMatches").querySelectorAll("li")].map((li) => li.textContent);
-        $("aiAnswer").textContent = items.join("\n");
-      } else if (/bukti|lapor|polisi|screenshot/.test(q)) {
-        $("aiAnswer").textContent = "Pastikan ada: URL/ID profil, nomor HP/rekening, screenshot chat utuh (termasuk tanggal), dan bukti transaksi. Salin Draf Laporan lalu lampirkan saat melapor.";
+        $("aiAnswer").textContent = [...$("aiMatches").querySelectorAll("li")].map((li) => li.textContent).join("\n");
       } else {
-        $("aiAnswer").textContent = `Kasus aktif: ${currentReport?.riskLabel || "belum dianalisis"}. Fokus amankan bukti sebelum memblokir akun, lalu cek tautan dorking untuk jejak publik.`;
+        $("aiAnswer").textContent = `Status: ${currentReport?.riskLabel || "belum dianalisis"}. Utamakan bukti URL/ID, chat, dan transaksi sebelum blokir.`;
       }
     });
 
@@ -649,40 +720,27 @@
     $("checklist").addEventListener("change", () => {
       if (currentReport) $("reportDraft").textContent = buildReportText(currentReport);
     });
-
-    $("btnBlur").addEventListener("click", () => {
-      blurEnabled = !blurEnabled;
-      applyBlur();
-    });
-
+    $("btnBlur").addEventListener("click", () => { blurEnabled = !blurEnabled; applyBlur(); });
     $("btnCopyDraft").addEventListener("click", () => {
       navigator.clipboard?.writeText($("reportDraft").textContent);
-      $("btnCopyDraft").textContent = "Draf Tersalin";
-      setTimeout(() => { $("btnCopyDraft").textContent = "Salin Draf Laporan"; }, 1400);
+      $("btnCopyDraft").textContent = "Tersalin";
+      setTimeout(() => { $("btnCopyDraft").textContent = "Salin Draf Laporan"; }, 1300);
     });
-
     $("btnDownloadTxt").addEventListener("click", () => {
       const blob = new Blob([$("reportDraft").textContent], { type: "text/plain;charset=utf-8" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
-      a.href = url;
-      a.download = `scamosint-report-${Date.now()}.txt`;
-      a.click();
+      a.href = url; a.download = `scamosint-v05-${Date.now()}.txt`; a.click();
       URL.revokeObjectURL(url);
     });
-
     $("btnSaveDraft").addEventListener("click", () => {
-      if (!currentReport) {
-        alert("Jalankan analisis dulu sebelum menyimpan draft.");
-        return;
-      }
+      if (!currentReport) { alert("Jalankan analisis dulu."); return; }
       const items = getDrafts();
       items.unshift(currentReport);
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(items.slice(0, 10)));
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(items.slice(0, 15)));
       loadSavedDrafts();
       runLocalAi(currentReport);
     });
-
     $("savedDrafts").addEventListener("click", (e) => {
       const btn = e.target.closest("button[data-load]");
       if (!btn) return;
@@ -691,21 +749,20 @@
       $("phone").value = found.phoneRaw || "";
       $("account").value = found.accountRaw || "";
       $("platform").value = found.platform || "";
+      $("socialUrls").value = found.socialUrlsRaw || "";
       $("handle").value = found.handle || "";
+      $("callerTags").value = (found.callerTags?.tags || []).join("\n");
       $("notes").value = found.notes || "";
       renderResult(found);
     });
-
     $("btnClearAll").addEventListener("click", () => {
       localStorage.removeItem(STORAGE_KEY);
       $("osintForm").reset();
+      currentPhotoInfo = null; currentReport = null;
       $("warnings").innerHTML = "";
       $("resultCard").style.display = "none";
+      $("photoCard").style.display = "none";
       $("dorkCard").style.display = "none";
-      $("aiMatches").innerHTML = "<li>Jalankan analisis untuk mendeteksi kecocokan identitas, kontradiksi, dan taktik penipuan.</li>";
-      $("aiAnswer").textContent = "Siap membantu menyusun langkah darurat dan mengecek kecocokan kasus dari data lokal.";
-      $("reportDraft").textContent = 'Isi form lalu klik "Analisis & Jalankan OSINT" untuk membuat draf laporan.';
-      currentReport = null;
       loadSavedDrafts();
     });
 
