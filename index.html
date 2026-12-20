@@ -1,212 +1,715 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>ScamOSINT Analyzer</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ScamOSINT Analyzer v0.3</title>
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
-    body { background: #0b0f19; color: #e2e8f0; min-height: 100vh; padding: 20px; display: flex; justify-content: center; }
-    .container { width: 100%; max-width: 780px; }
-    h1 { font-size: 1.6rem; color: #38bdf8; margin-bottom: 6px; }
-    .subtitle { color: #94a3b8; font-size: 0.9rem; margin-bottom: 24px; }
-    .card { background: #111827; border: 1px solid #1f2937; border-radius: 12px; padding: 20px; margin-bottom: 20px; }
-    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 14px; }
-    @media (max-width: 600px) { .grid { grid-template-columns: 1fr; } }
-    label { display: block; font-size: 0.85rem; color: #94a3b8; margin-bottom: 6px; }
-    input, select, textarea { width: 100%; padding: 10px 12px; border-radius: 8px; border: 1px solid #374151; background: #030712; color: #f8fafc; font-size: 0.95rem; outline: none; }
-    input:focus, select:focus, textarea:focus { border-color: #38bdf8; }
-    button { width: 100%; padding: 12px; background: #0284c7; color: #fff; border: none; border-radius: 8px; font-weight: 600; font-size: 1rem; cursor: pointer; margin-top: 8px; transition: 0.2s; }
-    button:hover { background: #0369a1; }
-    .hidden { display: none; }
-    .score-box { display: flex; align-items: center; justify-content: space-between; background: #1e293b; padding: 16px; border-radius: 10px; margin-bottom: 16px; }
-    .badge { padding: 6px 12px; border-radius: 20px; font-weight: 700; font-size: 0.9rem; }
-    .high { background: rgba(239, 68, 68, 0.2); color: #f87171; border: 1px solid #ef4444; }
-    .med { background: rgba(245, 158, 11, 0.2); color: #fbbf24; border: 1px solid #f59e0b; }
-    .low { background: rgba(34, 197, 94, 0.2); color: #4ade80; border: 1px solid #22c55e; }
-    .info-list { list-style: none; margin-bottom: 16px; }
-    .info-list li { padding: 10px 0; border-bottom: 1px solid #1f2937; font-size: 0.92rem; display: flex; justify-content: space-between; gap: 12px; }
-    .dork-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 10px; }
-    .dork-link { display: block; text-align: center; padding: 10px; background: #1e293b; color: #38bdf8; text-decoration: none; border-radius: 8px; font-size: 0.85rem; border: 1px solid #334155; }
-    .dork-link:hover { background: #334155; }
-    h2 { font-size: 1.05rem; margin: 16px 0 10px; color: #f1f5f9; }
+    :root {
+      --bg: #0b1220;
+      --card: #121c30;
+      --card-2: #18253f;
+      --text: #e6edf7;
+      --muted: #9fb0c9;
+      --border: #283858;
+      --accent: #2563eb;
+      --accent-hover: #1d4ed8;
+      --ok: #16a34a;
+      --warn: #d97706;
+      --bad: #dc2626;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    .wrap {
+      max-width: 780px;
+      margin: 0 auto;
+      padding: 20px 14px 56px;
+    }
+    h1 { margin: 0 0 6px; font-size: 1.55rem; color: #60a5fa; }
+    .sub { margin: 0 0 18px; color: var(--muted); font-size: 0.92rem; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+    .row-top {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    label {
+      display: block;
+      font-size: 0.86rem;
+      color: var(--muted);
+      margin: 12px 0 5px;
+    }
+    label:first-child { margin-top: 0; }
+    input, select, textarea {
+      width: 100%;
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 11px 12px;
+      font-size: 0.95rem;
+    }
+    textarea { min-height: 88px; resize: vertical; }
+    button {
+      background: var(--accent);
+      color: #fff;
+      border: 0;
+      border-radius: 10px;
+      padding: 10px 13px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button:hover { background: var(--accent-hover); }
+    button.secondary {
+      background: var(--card-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    button.danger {
+      background: #7f1d1d;
+      color: #fecaca;
+    }
+    .btn-primary { width: 100%; margin-top: 14px; padding: 12px; font-size: 0.98rem; }
+    .warnings { margin-top: 10px; display: grid; gap: 6px; }
+    .warn-box {
+      background: rgba(217, 119, 6, 0.14);
+      border: 1px solid rgba(217, 119, 6, 0.45);
+      color: #fcd34d;
+      border-radius: 10px;
+      padding: 9px 11px;
+      font-size: 0.86rem;
+    }
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .stat {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+    }
+    .stat .k { font-size: 0.78rem; color: var(--muted); }
+    .stat .v { font-size: 1.25rem; font-weight: 700; margin-top: 2px; }
+    .badge {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      margin-top: 6px;
+    }
+    .b-low { background: rgba(22, 163, 74, 0.2); color: #86efac; }
+    .b-med { background: rgba(217, 119, 6, 0.22); color: #fcd34d; }
+    .b-high { background: rgba(220, 38, 38, 0.24); color: #fca5a5; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+    td {
+      padding: 8px 4px;
+      border-bottom: 1px solid rgba(40, 56, 88, 0.6);
+      vertical-align: top;
+    }
+    td:first-child { color: var(--muted); width: 42%; }
+    td:last-child { text-align: right; font-weight: 600; word-break: break-word; }
+    .blur-target.blurred { filter: blur(6px); user-select: none; }
+    .dork-list { display: grid; gap: 8px; }
+    .dork-item {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 10px;
+    }
+    .dork-item a {
+      flex: 1;
+      color: #93c5fd;
+      text-decoration: none;
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+    .dork-item.visited { border-color: #22c55e66; opacity: 0.85; }
+    .dork-item.visited a::after { content: " ✓"; color: #4ade80; }
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+    .chip {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 3px 9px;
+      font-size: 0.8rem;
+      color: #cbd5e1;
+    }
+    .check-list { display: grid; gap: 8px; }
+    .check-item {
+      display: flex;
+      gap: 9px;
+      align-items: flex-start;
+      font-size: 0.9rem;
+      cursor: pointer;
+    }
+    .check-item input { width: auto; margin-top: 3px; }
+    .draft-box {
+      white-space: pre-wrap;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 11px;
+      font-size: 0.85rem;
+      color: #dbeafe;
+      margin-top: 8px;
+    }
+    .draft-list { display: grid; gap: 8px; margin-top: 10px; }
+    .draft-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-size: 0.85rem;
+    }
+    .ai-box {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 10px;
+    }
+    .ai-list { margin: 6px 0 0; padding-left: 18px; font-size: 0.89rem; }
+    .ai-list li { margin-bottom: 5px; }
+    .ai-chat-row { display: flex; gap: 8px; margin-top: 8px; }
+    .ai-chat-row input { flex: 1; }
+    .muted { color: var(--muted); font-size: 0.83rem; }
   </style>
 </head>
 <body>
-  <div class="container">
-    <h1>ScamOSINT Analyzer</h1>
-    <p class="subtitle">Analisis awal, normalisasi data, dan generator dorking penipuan online</p>
+  <div class="wrap">
+    <h1>ScamOSINT Analyzer <span style="font-size:0.85rem;color:#93c5fd;">v0.3</span></h1>
+    <p class="sub">Analisis awal, normalisasi data, AI lokal pendamping korban, dan generator dorking (100% lokal di browser).</p>
 
-    <div class="card">
-      <div class="grid">
-        <div>
-          <label>Nomor HP / WhatsApp</label>
-          <input type="text" id="phone" placeholder="08123456789 / +62812...">
-        </div>
-        <div>
-          <label>Nomor Rekening / E-Wallet</label>
-          <input type="text" id="account" placeholder="Contoh: 1234567890">
-        </div>
-        <div>
-          <label>Bank / Platform</label>
-          <select id="bank">
-            <option value="">-- Pilih Bank / E-Wallet --</option>
-            <option value="BCA">BCA</option>
-            <option value="BRI">BRI</option>
-            <option value="BNI">BNI</option>
-            <option value="Mandiri">Mandiri</option>
-            <option value="BSI">BSI</option>
-            <option value="DANA">DANA</option>
-            <option value="OVO">OVO</option>
-            <option value="GoPay">GoPay</option>
-            <option value="SeaBank">SeaBank</option>
-            <option value="Jago">Bank Jago</option>
-          </select>
-        </div>
-        <div>
-          <label>Username Sosmed (FB / TikTok)</label>
-          <input type="text" id="social" placeholder="@username atau nama akun">
-        </div>
-      </div>
-      <div style="margin-bottom: 14px;">
-        <label>Kronologi Singkat</label>
-        <textarea id="story" rows="3" placeholder="Ceritakan singkat kronologi kejadian..."></textarea>
-      </div>
-      <button onclick="analyze()">Analisis &amp; Jalankan OSINT</button>
+    <div class="row-top">
+      <button type="button" class="secondary" id="btnBlur">Mode Blur: OFF</button>
+      <button type="button" class="secondary" id="btnSaveDraft">Simpan Draft Lokal</button>
+      <button type="button" class="danger" id="btnClearAll">Reset & Hapus Draft</button>
     </div>
 
-    <div id="result" class="card hidden">
-      <div class="score-box">
-        <div>
-          <div style="font-size: 0.85rem; color: #94a3b8;">Indikasi Kelengkapan Jejak &amp; Risiko</div>
-          <div id="scoreText" style="font-size: 1.5rem; font-weight: 700;">0%</div>
+    <form class="card" id="osintForm">
+      <label for="phone">Nomor HP / WhatsApp</label>
+      <input id="phone" placeholder="08123456789 / +62812..." autocomplete="off" />
+
+      <label for="account">Nomor Rekening / E-Wallet</label>
+      <input id="account" placeholder="Contoh: 1234567890" autocomplete="off" />
+
+      <label for="platform">Bank / Platform</label>
+      <select id="platform">
+        <option value="">-- Pilih Bank / E-Wallet --</option>
+        <option>BCA</option>
+        <option>BRI</option>
+        <option>BNI</option>
+        <option>Mandiri</option>
+        <option>SeaBank</option>
+        <option>Jago</option>
+        <option>DANA</option>
+        <option>OVO</option>
+        <option>GoPay</option>
+        <option>ShopeePay</option>
+      </select>
+
+      <label for="handle">Username Sosmed / Handle</label>
+      <input id="handle" placeholder="@username atau nama akun" autocomplete="off" />
+
+      <label for="notes">Kronologi Singkat</label>
+      <textarea id="notes" placeholder="Ceritakan singkat kronologi kejadian, nominal, atau tautan yang dikirim..."></textarea>
+
+      <button type="submit" class="btn-primary">Analisis & Jalankan OSINT</button>
+      <div class="warnings" id="warnings"></div>
+    </form>
+
+    <div class="card" id="resultCard" style="display:none;">
+      <div class="stats">
+        <div class="stat">
+          <div class="k">Kelengkapan Jejak</div>
+          <div class="v" id="completenessVal">0%</div>
+          <div class="muted" id="completenessHint">-</div>
         </div>
-        <div id="riskBadge" class="badge low">Rendah</div>
+        <div class="stat">
+          <div class="k">Indikasi Risiko (Awal)</div>
+          <div class="v" id="riskScoreVal">0%</div>
+          <span class="badge b-low" id="riskBadge">Rendah</span>
+        </div>
       </div>
 
-      <h2>Hasil Analisis Data</h2>
-      <ul class="info-list" id="analysisList"></ul>
+      <table>
+        <tr><td>No. HP (62...)</td><td class="blur-target" id="outPhone62">-</td></tr>
+        <tr><td>Format Lokal / WA</td><td class="blur-target" id="outPhoneWa">-</td></tr>
+        <tr><td>Operator / Prefix</td><td id="outOperator">-</td></tr>
+        <tr><td>Rekening / E-Wallet</td><td class="blur-target" id="outAccount">-</td></tr>
+        <tr><td>Handle Bersih</td><td id="outHandle">-</td></tr>
+      </table>
 
-      <h2>Tautan OSINT / Google Dorking Otomatis</h2>
-      <div class="dork-grid" id="dorkLinks"></div>
+      <div style="margin-top:12px;">
+        <div class="muted">Entitas & Kata Kunci dari Kronologi</div>
+        <div class="chips" id="extractedChips"></div>
+      </div>
+    </div>
+
+    <div class="card" id="aiCard">
+      <h3 style="margin:0 0 8px;font-size:1rem;">AI Lokal Pendamping Korban</h3>
+      <div class="ai-box">
+        <div class="muted">Kecocokan Pola & Draft Tersimpan</div>
+        <ul class="ai-list" id="aiMatches">
+          <li>Jalankan analisis untuk mendeteksi kecocokan identitas, kontradiksi, dan taktik penipuan.</li>
+        </ul>
+      </div>
+      <div class="ai-box">
+        <div class="muted">Rekomendasi Langkah Aman</div>
+        <ul class="ai-list" id="aiActions">
+          <li>Amankan screenshot chat, profil, dan bukti transfer sebelum memblokir akun.</li>
+        </ul>
+      </div>
+      <div class="ai-box">
+        <div class="muted">Tanya Asisten Lokal (Offline)</div>
+        <div class="ai-chat-row">
+          <input id="aiQuestion" placeholder="Contoh: habis transfer harus apa? atau cek kecocokan" />
+          <button type="button" class="secondary" id="btnAskAi">Tanya</button>
+        </div>
+        <div class="draft-box" id="aiAnswer">Siap membantu menyusun langkah darurat dan mengecek kecocokan kasus dari data lokal.</div>
+      </div>
+    </div>
+
+    <div class="card" id="dorkCard" style="display:none;">
+      <h3 style="margin:0 0 10px;font-size:1rem;">Tautan OSINT / Google Dorking</h3>
+      <div class="dork-list" id="dorkList"></div>
+    </div>
+
+    <div class="card">
+      <h3 style="margin:0 0 8px;font-size:1rem;">Evidence Checklist (Pelaporan)</h3>
+      <div class="check-list" id="checklist">
+        <label class="check-item"><input type="checkbox" data-ev="Screenshot profil & bio pelaku" /> Screenshot profil, ID/URL akun, dan bio pelaku</label>
+        <label class="check-item"><input type="checkbox" data-ev="Screenshot chat & desakan transaksi" /> Screenshot percakapan, nomor kontak, dan tautan yang dikirim</label>
+        <label class="check-item"><input type="checkbox" data-ev="Bukti transfer / mutasi rekening" /> Bukti transfer, nomor referensi, atau mutasi rekening/e-wallet</label>
+        <label class="check-item"><input type="checkbox" data-ev="Catatan waktu & nominal kejadian" /> Catatan tanggal/jam kejadian, nominal, dan kronologi singkat</label>
+      </div>
+
+      <div class="row-top" style="margin-top:12px;">
+        <button type="button" class="secondary" id="btnCopyDraft">Salin Draf Laporan</button>
+        <button type="button" class="secondary" id="btnDownloadTxt">Unduh Ringkasan (.txt)</button>
+      </div>
+      <div class="draft-box" id="reportDraft">Isi form lalu klik "Analisis & Jalankan OSINT" untuk membuat draf laporan.</div>
+    </div>
+
+    <div class="card">
+      <h3 style="margin:0 0 4px;font-size:1rem;">Draft Kasus Tersimpan (Lokal)</h3>
+      <div class="muted">Disimpan hanya di browser perangkat ini (localStorage).</div>
+      <div class="draft-list" id="savedDrafts"></div>
     </div>
   </div>
 
   <script>
-    const prefixes = {
-      '0811': 'Telkomsel (Halo)', '0812': 'Telkomsel (Simpati)', '0813': 'Telkomsel',
-      '0821': 'Telkomsel', '0822': 'Telkomsel', '0852': 'Telkomsel (AS)', '0853': 'Telkomsel',
-      '0814': 'Indosat', '0815': 'Indosat', '0816': 'Indosat', '0855': 'Indosat',
-      '0856': 'Indosat (IM3)', '0857': 'Indosat (IM3)', '0858': 'Indosat',
-      '0817': 'XL Axiata', '0818': 'XL Axiata', '0819': 'XL Axiata', '0859': 'XL Axiata',
-      '0877': 'XL Axiata', '0878': 'XL Axiata', '0831': 'Axis', '0832': 'Axis',
-      '0833': 'Axis', '0838': 'Axis', '0895': 'Tri (3)', '0896': 'Tri (3)',
-      '0897': 'Tri (3)', '0898': 'Tri (3)', '0899': 'Tri (3)',
-      '0881': 'Smartfren', '0882': 'Smartfren', '0883': 'Smartfren', '0884': 'Smartfren',
-      '0885': 'Smartfren', '0886': 'Smartfren', '0887': 'Smartfren', '0888': 'Smartfren', '0889': 'Smartfren'
-    };
+    const STORAGE_KEY = "scamosint_drafts_v02";
+    const PREFIX_MAP = [
+      { p: ["0811","0812","0813","0821","0822","0823","0851","0852","0853"], name: "Telkomsel" },
+      { p: ["0814","0815","0816","0855","0856","0857","0858"], name: "Indosat (IM3)" },
+      { p: ["0817","0818","0819","0859","0877","0878"], name: "XL Axiata" },
+      { p: ["0831","0832","0833","0838"], name: "AXIS" },
+      { p: ["0895","0896","0897","0898","0899"], name: "Tri (3)" },
+      { p: ["0881","0882","0883","0884","0885","0886","0887","0888","0889"], name: "Smartfren" }
+    ];
+    const RISK_KEYWORDS = [
+      { kw: "love scam", w: 15 },
+      { kw: "scam", w: 15 },
+      { kw: "transfer", w: 12 },
+      { kw: "dp", w: 12 },
+      { kw: "pajak", w: 15 },
+      { kw: "biaya admin", w: 15 },
+      { kw: "link", w: 10 },
+      { kw: "palsu", w: 15 },
+      { kw: "investasi", w: 15 },
+      { kw: "cod", w: 8 }
+    ];
 
-    const scamKeywords = ['transfer', 'dp', 'uang', 'tf', 'blokir', 'tipu', 'penipu', 'saldo', 'pinjol', 'investasi', 'titip', 'cod', 'resi'];
+    let blurEnabled = false;
+    let currentReport = null;
+
+    const $ = (id) => document.getElementById(id);
+    const esc = (s) => String(s || "").replace(/[&<>"']/g, (m) => ({
+      "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+    }[m]));
+
+    function getDrafts() {
+      try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]"); } catch { return []; }
+    }
 
     function normalizePhone(raw) {
-      let clean = raw.replace(/[^0-9]/g, '');
-      if (clean.startsWith('62')) clean = '0' + clean.slice(2);
-      return clean;
+      let d = String(raw || "").replace(/\D/g, "");
+      if (!d) return { digits: "", p62: "", p0: "", valid: false };
+      if (d.startsWith("0")) d = "62" + d.slice(1);
+      const p62 = d;
+      const p0 = d.startsWith("62") ? "0" + d.slice(2) : d;
+      return { digits: d, p62, p0, valid: d.length >= 9 && d.length <= 15 };
     }
 
-    function addInfo(label, value) {
-      const li = document.createElement('li');
-      const k = document.createElement('span');
-      k.style.color = '#94a3b8';
-      k.textContent = label;
-      const v = document.createElement('span');
-      v.style.fontWeight = '600';
-      v.style.textAlign = 'right';
-      v.textContent = value;
-      li.appendChild(k);
-      li.appendChild(v);
-      document.getElementById('analysisList').appendChild(li);
+    function detectOperator(p0) {
+      const head = p0.slice(0, 4);
+      const found = PREFIX_MAP.find((item) => item.p.includes(head));
+      return found ? `${found.name} (${head})` : (head ? `Tidak dikenali (${head})` : "-");
     }
 
-    function addDork(label, query) {
-      const a = document.createElement('a');
-      a.className = 'dork-link';
-      a.href = 'https://www.google.com/search?q=' + encodeURIComponent(query);
-      a.target = '_blank';
-      a.rel = 'noopener noreferrer';
-      a.textContent = label;
-      document.getElementById('dorkLinks').appendChild(a);
+    function normalizeHandle(raw) {
+      const cleaned = String(raw || "").trim().replace(/^@+/, "").replace(/\s+/g, "");
+      return cleaned ? "@" + cleaned : "";
     }
 
-    function analyze() {
-      const phone = normalizePhone(document.getElementById('phone').value.trim());
-      const account = document.getElementById('account').value.replace(/[^0-9]/g, '');
-      const bank = document.getElementById('bank').value;
-      const social = document.getElementById('social').value.trim().replace(/^@/, '');
-      const story = document.getElementById('story').value.toLowerCase();
+    function tokenize(text) {
+      return [...new Set(String(text || "").toLowerCase().replace(/[^a-z0-9\s]/g, " ").split(/\s+/).filter((t) => t.length >= 3))];
+    }
 
-      const list = document.getElementById('analysisList');
-      const dorks = document.getElementById('dorkLinks');
-      list.innerHTML = '';
-      dorks.innerHTML = '';
+    function jaccard(a, b) {
+      if (!a.length || !b.length) return 0;
+      const setA = new Set(a);
+      const setB = new Set(b);
+      const inter = [...setA].filter((x) => setB.has(x)).length;
+      const union = new Set([...setA, ...setB]).size;
+      return union ? inter / union : 0;
+    }
 
-      let score = 0;
+    function extractNotes(text) {
+      const lower = String(text || "").toLowerCase();
+      const urls = [...new Set((text.match(/https?:\/\/[^\s]+/gi) || []))];
+      const amounts = [...new Set((text.match(/(?:rp\.?\s*)?\d[\d.,]{2,}(?:\s*(?:rb|ribu|jt|juta))?/gi) || []).slice(0, 5))];
+      const matchedKw = RISK_KEYWORDS.filter((k) => lower.includes(k.kw));
+      return { urls, amounts, matchedKw };
+    }
 
-      if (phone.length >= 10) {
-        score += 30;
-        const p4 = phone.slice(0, 4);
-        const op = prefixes[p4] || 'Operator Tidak Dikenal';
-        addInfo('No. HP (Normalized)', phone);
-        addInfo('Operator Seluler', op);
-        addDork('Cek No. HP + Penipu', `"${phone}" ("penipu" OR "scam" OR "modus")`);
-        addDork('Cek No. HP di Sosmed', `"${phone}" (site:facebook.com OR site:tiktok.com OR site:instagram.com)`);
+    function runLocalAi(data) {
+      const matches = [];
+      const actions = [];
+      const lowerNotes = (data.notes || "").toLowerCase();
+
+      // 1. Kontradiksi & red flag
+      if (data.accountRaw && data.accountDigits.length < 5) {
+        matches.push(`Kontradiksi input: rekening diisi "${data.accountRaw}" tanpa nomor digit yang valid.`);
+      }
+      if (["DANA","OVO","GoPay","ShopeePay"].includes(data.platform) && data.accountDigits && data.phone.p0 && data.accountDigits !== data.phone.p0 && data.accountDigits !== data.phone.p62) {
+        matches.push("Catatan kecocokan: e-wallet umumnya memakai nomor HP terdaftar, cek apakah nomor tujuan memang berbeda.");
+      }
+      if (/buruan|sekarang|terakhir|blokir|denda|rahasia/.test(lowerNotes)) {
+        matches.push("Taktik manipulasi terdeteksi: ada indikasi tekanan waktu/urgensi pada kronologi.");
+      }
+      if (/sayang|cinta|jodoh|nikah|kirim paket|bea cukai|pajak/.test(lowerNotes)) {
+        matches.push("Pola sosial/romance/advance-fee terdeteksi: waspadai permintaan biaya pelepasan dana/paket.");
       }
 
-      if (account.length >= 8) {
-        score += 30;
-        addInfo('No. Rekening / E-Wallet', `${account}${bank ? ' (' + bank + ')' : ''}`);
-        addInfo('Estimasi Cabang Bank', 'Tertutup (Rahasia Bank - Cek via Database Publik)');
-        addDork('Cek Rekening + Penipu', `"${account}" ${bank ? '"' + bank + '"' : ''} ("penipu" OR "cekrekening")`);
-        addDork('Cek Rekening di Web', `"${account}"`);
+      // 2. Pencocokan dengan draft tersimpan
+      const drafts = getDrafts().filter((d) => d.id !== data.id);
+      const curTokens = tokenize(`${data.handleClean} ${data.notes}`);
+      for (const d of drafts) {
+        const reasons = [];
+        if (data.phone.p62 && d.phone?.p62 === data.phone.p62) reasons.push("nomor HP sama");
+        if (data.accountDigits && d.accountDigits === data.accountDigits) reasons.push("rekening sama");
+        if (data.handleClean && d.handleClean && d.handleClean.toLowerCase() === data.handleClean.toLowerCase()) reasons.push("handle sama");
+        const sim = jaccard(curTokens, tokenize(`${d.handleClean || ""} ${d.notes || ""}`));
+        if (sim >= 0.35) reasons.push(`kemiripan kronologi ${Math.round(sim * 100)}%`);
+        if (reasons.length) {
+          matches.push(`Cocok dengan draft "${d.handle || d.phone?.p62 || "Tanpa Label"}" (${reasons.join(", ")}).`);
+        }
       }
 
-      if (social) {
-        score += 20;
-        addInfo('Username / Akun Target', '@' + social);
-        addDork('OSINT TikTok', `site:tiktok.com "@${social}" OR "${social}"`);
-        addDork('OSINT Facebook', `site:facebook.com "${social}"`);
-        addDork('Jejak Digital Umum', `"${social}" ("penipu" OR "nipu" OR "transfer")`);
+      if (!matches.length) {
+        matches.push("Belum ada kecocokan silang di draft lokal; lanjutkan verifikasi via dorking dan bukti resmi.");
       }
 
-      const matchedWords = scamKeywords.filter(w => story.includes(w));
-      if (matchedWords.length > 0) {
-        score += Math.min(20, matchedWords.length * 5);
-        addInfo('Kata Kunci Modus Terdeteksi', matchedWords.join(', '));
+      // 3. Rekomendasi tindakan untuk korban
+      if (data.accountDigits || /transfer|bayar|dp/.test(lowerNotes)) {
+        actions.push("Segera hubungi call center bank/e-wallet terkait dengan membawa bukti transfer & nomor referensi.");
+        actions.push("Siapkan kronologi tertulis (tanggal, nominal, kanal) untuk laporan pengaduan resmi.");
+      }
+      if (data.extracted.urls.length) {
+        actions.push("Jangan klik ulang tautan mencurigakan; simpan URL sebagai teks saja untuk dokumentasi.");
+      }
+      actions.push("Ekspor screenshot chat & profil sebelum pelaku menghapus akun atau memblokir nomor.");
+      actions.push("Aktifkan Mode Blur sebelum membagikan tangkapan layar ke grup atau pendamping.");
+
+      $("aiMatches").innerHTML = matches.map((m) => `<li>${esc(m)}</li>`).join("");
+      $("aiActions").innerHTML = actions.map((a) => `<li>${esc(a)}</li>`).join("");
+    }
+
+    function buildDorks(data) {
+      const list = [];
+      const google = (q) => `https://www.google.com/search?q=${encodeURIComponent(q)}`;
+
+      if (data.phone.p62) {
+        list.push({ label: "Cek No. HP + Penipu", url: google(`"${data.phone.p0}" OR "${data.phone.p62}" (penipu OR scam OR modus)`) });
+        list.push({ label: "Cek No. HP di Sosmed", url: google(`"${data.phone.p0}" OR "${data.phone.p62}" (site:facebook.com OR site:tiktok.com OR site:instagram.com)`) });
+        list.push({ label: "Cek Jejak WhatsApp", url: google(`site:wa.me/${data.phone.p62} OR "${data.phone.p62}" whatsapp`) });
+      }
+      if (data.accountDigits) {
+        const plat = data.platform ? `"${data.platform}" ` : "";
+        list.push({ label: "Cek Rekening / E-Wallet", url: google(`${plat}"${data.accountDigits}" (penipu OR blokir OR laporan OR scam)`) });
+      }
+      if (data.handleClean) {
+        const u = data.handleClean;
+        list.push({ label: "OSINT TikTok", url: google(`site:tiktok.com "@${u}" OR "tiktok.com/@${u}"`) });
+        list.push({ label: "OSINT Facebook", url: google(`site:facebook.com "${u}"`) });
+        list.push({ label: "OSINT Instagram", url: google(`site:instagram.com "${u}"`) });
+        list.push({ label: "OSINT Telegram", url: google(`site:t.me "${u}"`) });
+      }
+      if (data.notes) {
+        const shortNote = data.notes.slice(0, 40).replace(/\s+/g, " ").trim();
+        list.push({ label: "Jejak Digital Umum", url: google(`"${shortNote}" (penipuan OR scam OR korban)`) });
+      }
+      return list;
+    }
+
+    function getCheckedEvidence() {
+      return [...document.querySelectorAll("#checklist input[type=checkbox]:checked")].map((el) => el.dataset.ev);
+    }
+
+    function buildReportText(data) {
+      const ev = getCheckedEvidence();
+      return [
+        "RINGKASAN AWAL KASUS (ScamOSINT Analyzer v0.3)",
+        "----------------------------------------------",
+        `Nomor HP (62) : ${data.phone.p62 || "-"}`,
+        `Operator      : ${data.operator}`,
+        `Rekening/EW   : ${data.platform || "-"} / ${data.accountRaw || "-"}`,
+        `Handle        : ${data.handle || "-"}`,
+        `Kelengkapan   : ${data.completeness}%`,
+        `Indikasi Skor : ${data.riskScore}% (${data.riskLabel})`,
+        `URL Terdeteksi: ${data.extracted.urls.join(", ") || "-"}`,
+        `Bukti Dicentang: ${ev.join("; ") || "Belum ada"}`,
+        `Kronologi     : ${data.notes || "-"}`,
+        "",
+        "Catatan: Hasil analisis awal berbasis OSINT & AI lokal, bukan verifikasi resmi."
+      ].join("\n");
+    }
+
+    function renderResult(data) {
+      currentReport = data;
+      $("resultCard").style.display = "block";
+      $("dorkCard").style.display = "block";
+
+      $("completenessVal").textContent = `${data.completeness}%`;
+      $("completenessHint").textContent = `${data.filledCount}/5 field terisi`;
+      $("riskScoreVal").textContent = `${data.riskScore}%`;
+
+      const badge = $("riskBadge");
+      badge.textContent = data.riskLabel;
+      badge.className = "badge " + (data.riskScore >= 60 ? "b-high" : data.riskScore >= 30 ? "b-med" : "b-low");
+
+      $("outPhone62").textContent = data.phone.p62 || "-";
+      $("outPhoneWa").textContent = data.phone.p62 ? `${data.phone.p0} / wa.me/${data.phone.p62}` : "-";
+      $("outOperator").textContent = data.operator;
+      $("outAccount").textContent = data.accountRaw ? `${data.platform ? data.platform + " - " : ""}${data.accountRaw}` : "-";
+      $("outHandle").textContent = data.handle || "-";
+
+      const chips = [
+        ...data.extracted.matchedKw.map((k) => `Keyword: ${k.kw}`),
+        ...data.extracted.urls.map((u) => `URL: ${u}`),
+        ...data.extracted.amounts.map((a) => `Nominal: ${a}`)
+      ];
+      $("extractedChips").innerHTML = chips.length
+        ? chips.map((c) => `<span class="chip">${esc(c)}</span>`).join("")
+        : `<span class="muted">Tidak ada entitas tambahan terdeteksi.</span>`;
+
+      const dorks = buildDorks(data);
+      $("dorkList").innerHTML = dorks.length
+        ? dorks.map((d, idx) => `
+            <div class="dork-item" id="dork-${idx}">
+              <a href="${esc(d.url)}" target="_blank" rel="noopener noreferrer" data-idx="${idx}">${esc(d.label)}</a>
+              <button type="button" class="secondary" data-copy="${esc(d.url)}">Salin</button>
+            </div>
+          `).join("")
+        : `<span class="muted">Isi minimal satu identitas untuk membuat tautan dorking.</span>`;
+
+      $("reportDraft").textContent = buildReportText(data);
+      runLocalAi(data);
+      applyBlur();
+    }
+
+    function applyBlur() {
+      document.querySelectorAll(".blur-target").forEach((el) => {
+        el.classList.toggle("blurred", blurEnabled);
+      });
+      $("btnBlur").textContent = `Mode Blur: ${blurEnabled ? "ON" : "OFF"}`;
+    }
+
+    function loadSavedDrafts() {
+      const items = getDrafts();
+      if (!items.length) {
+        $("savedDrafts").innerHTML = `<span class="muted">Belum ada draft tersimpan.</span>`;
+        return;
+      }
+      $("savedDrafts").innerHTML = items.map((it) => `
+        <div class="draft-row">
+          <div>
+            <strong>${esc(it.handle || it.phone?.p62 || "Kasus Tanpa Label")}</strong>
+            <div class="muted">${esc(it.platform || "-")} • Risiko ${esc(it.riskScore)}% • ${esc(it.savedAt)}</div>
+          </div>
+          <button type="button" class="secondary" data-load="${esc(it.id)}">Muat</button>
+        </div>
+      `).join("");
+    }
+
+    $("osintForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const warnings = [];
+      const phoneRaw = $("phone").value.trim();
+      const accountRaw = $("account").value.trim();
+      const platform = $("platform").value;
+      const handleRaw = $("handle").value.trim();
+      const notes = $("notes").value.trim();
+
+      const phone = normalizePhone(phoneRaw);
+      if (phoneRaw && !phone.valid) warnings.push("Format nomor HP kurang dari 9 digit atau tidak valid.");
+
+      const accountDigits = accountRaw.replace(/\D/g, "");
+      if (accountRaw && accountDigits.length < 5) {
+        warnings.push("Kolom rekening/e-wallet sebaiknya berisi angka (bukan nama platform saja).");
       }
 
-      if (score === 0) {
-        addInfo('Status', 'Masukkan minimal 1 data untuk dianalisis.');
+      const handle = normalizeHandle(handleRaw);
+      const handleClean = handle.replace(/^@/, "");
+      if (handleRaw && /\s/.test(handleRaw)) {
+        warnings.push("Username mengandung spasi; otomatis dibersihkan untuk query OSINT.");
       }
 
-      const scoreText = document.getElementById('scoreText');
-      const badge = document.getElementById('riskBadge');
-      scoreText.textContent = score + '%';
-      badge.className = 'badge';
+      $("warnings").innerHTML = warnings.map((w) => `<div class="warn-box">${esc(w)}</div>`).join("");
 
-      if (score >= 70) {
-        badge.textContent = 'Risiko / Bukti Tinggi';
-        badge.classList.add('high');
-      } else if (score >= 40) {
-        badge.textContent = 'Risiko Sedang';
-        badge.classList.add('med');
+      const extracted = extractNotes(notes);
+      const filledCount = [phone.valid, accountDigits.length >= 5, !!platform, !!handleClean, !!notes].filter(Boolean).length;
+      const completeness = Math.round((filledCount / 5) * 100);
+
+      let riskScore = 0;
+      if (phone.valid) riskScore += 15;
+      if (accountDigits.length >= 5) riskScore += 20;
+      if (handleClean) riskScore += 10;
+      riskScore += Math.min(35, extracted.matchedKw.reduce((s, k) => s + k.w, 0));
+      if (extracted.urls.length) riskScore += 10;
+      riskScore = Math.min(100, riskScore);
+
+      const riskLabel = riskScore >= 60 ? "Risiko Tinggi" : riskScore >= 30 ? "Risiko Sedang" : "Risiko Rendah";
+
+      renderResult({
+        id: String(Date.now()),
+        phoneRaw, accountRaw, accountDigits, platform, handle, handleClean, notes,
+        phone, operator: phone.valid ? detectOperator(phone.p0) : "-",
+        extracted, filledCount, completeness, riskScore, riskLabel,
+        savedAt: new Date().toLocaleString("id-ID")
+      });
+    });
+
+    $("btnAskAi").addEventListener("click", () => {
+      const q = ($("aiQuestion").value || "").toLowerCase().trim();
+      if (!q) {
+        $("aiAnswer").textContent = "Tulis pertanyaan singkat dulu, misalnya: habis transfer harus apa?";
+        return;
+      }
+      if (/transfer|bayar|saldo|bank|dana|ovo|gopay/.test(q)) {
+        $("aiAnswer").textContent = "1) Simpan bukti transfer/mutasi & nomor referensi. 2) Hubungi CS bank/e-wallet secepatnya untuk catatan/blokir penerima. 3) Jangan kirim dana tambahan dengan alasan 'biaya admin/pajak'.";
+      } else if (/cocok|sama|draft|pola/.test(q)) {
+        const items = [...$("aiMatches").querySelectorAll("li")].map((li) => li.textContent);
+        $("aiAnswer").textContent = items.join("\n");
+      } else if (/bukti|lapor|polisi|screenshot/.test(q)) {
+        $("aiAnswer").textContent = "Pastikan ada: URL/ID profil, nomor HP/rekening, screenshot chat utuh (termasuk tanggal), dan bukti transaksi. Salin Draf Laporan lalu lampirkan saat melapor.";
       } else {
-        badge.textContent = 'Data Kurang / Rendah';
-        badge.classList.add('low');
+        $("aiAnswer").textContent = `Kasus aktif: ${currentReport?.riskLabel || "belum dianalisis"}. Fokus amankan bukti sebelum memblokir akun, lalu cek tautan dorking untuk jejak publik.`;
       }
+    });
 
-      document.getElementById('result').classList.remove('hidden');
-    }
+    $("dorkList").addEventListener("click", (e) => {
+      const a = e.target.closest("a[data-idx]");
+      if (a) $(`dork-${a.dataset.idx}`)?.classList.add("visited");
+      const btn = e.target.closest("button[data-copy]");
+      if (btn) {
+        navigator.clipboard?.writeText(btn.dataset.copy);
+        btn.textContent = "Tersalin";
+        setTimeout(() => { btn.textContent = "Salin"; }, 1200);
+      }
+    });
+
+    $("checklist").addEventListener("change", () => {
+      if (currentReport) $("reportDraft").textContent = buildReportText(currentReport);
+    });
+
+    $("btnBlur").addEventListener("click", () => {
+      blurEnabled = !blurEnabled;
+      applyBlur();
+    });
+
+    $("btnCopyDraft").addEventListener("click", () => {
+      navigator.clipboard?.writeText($("reportDraft").textContent);
+      $("btnCopyDraft").textContent = "Draf Tersalin";
+      setTimeout(() => { $("btnCopyDraft").textContent = "Salin Draf Laporan"; }, 1400);
+    });
+
+    $("btnDownloadTxt").addEventListener("click", () => {
+      const blob = new Blob([$("reportDraft").textContent], { type: "text/plain;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `scamosint-report-${Date.now()}.txt`;
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    $("btnSaveDraft").addEventListener("click", () => {
+      if (!currentReport) {
+        alert("Jalankan analisis dulu sebelum menyimpan draft.");
+        return;
+      }
+      const items = getDrafts();
+      items.unshift(currentReport);
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(items.slice(0, 10)));
+      loadSavedDrafts();
+      runLocalAi(currentReport);
+    });
+
+    $("savedDrafts").addEventListener("click", (e) => {
+      const btn = e.target.closest("button[data-load]");
+      if (!btn) return;
+      const found = getDrafts().find((x) => x.id === btn.dataset.load);
+      if (!found) return;
+      $("phone").value = found.phoneRaw || "";
+      $("account").value = found.accountRaw || "";
+      $("platform").value = found.platform || "";
+      $("handle").value = found.handle || "";
+      $("notes").value = found.notes || "";
+      renderResult(found);
+    });
+
+    $("btnClearAll").addEventListener("click", () => {
+      localStorage.removeItem(STORAGE_KEY);
+      $("osintForm").reset();
+      $("warnings").innerHTML = "";
+      $("resultCard").style.display = "none";
+      $("dorkCard").style.display = "none";
+      $("aiMatches").innerHTML = "<li>Jalankan analisis untuk mendeteksi kecocokan identitas, kontradiksi, dan taktik penipuan.</li>";
+      $("aiAnswer").textContent = "Siap membantu menyusun langkah darurat dan mengecek kecocokan kasus dari data lokal.";
+      $("reportDraft").textContent = 'Isi form lalu klik "Analisis & Jalankan OSINT" untuk membuat draf laporan.';
+      currentReport = null;
+      loadSavedDrafts();
+    });
+
+    loadSavedDrafts();
   </script>
 </body>
 </html>
-
